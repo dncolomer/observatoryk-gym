@@ -1,22 +1,23 @@
 import type { BoundMinutes, LiftId } from "./types";
 
 const QUIET_KEY = "ok-gym-quiet";
+const SKIP_INTRO_KEY = "ok-gym-skip-intro";
 
 function boundKey(lift: LiftId) {
   return `ok-gym-bound-${lift}`;
 }
 
 export const LIFT_DEFAULT_BOUND: Record<LiftId, BoundMinutes> = {
-  systems: 5,
-  decomposition: 10,
-  rebuild: 10,
-  fermi: 15,
+  systems: 3,
+  decomposition: 5,
+  rebuild: 5,
+  fermi: 5,
 };
 
 export function loadBound(lift: LiftId): BoundMinutes {
   if (typeof window === "undefined") return LIFT_DEFAULT_BOUND[lift];
   const n = Number(window.localStorage.getItem(boundKey(lift)));
-  if (n === 5 || n === 10 || n === 15) return n;
+  if (n === 3 || n === 5 || n === 10) return n;
   return LIFT_DEFAULT_BOUND[lift];
 }
 
@@ -37,4 +38,13 @@ export function loadQuiet(): boolean {
 
 export function saveQuiet(quiet: boolean): void {
   window.localStorage.setItem(QUIET_KEY, quiet ? "1" : "0");
+}
+
+export function loadSkipIntro(): boolean {
+  if (typeof window === "undefined") return false;
+  return window.localStorage.getItem(SKIP_INTRO_KEY) === "1";
+}
+
+export function saveSkipIntro(): void {
+  window.localStorage.setItem(SKIP_INTRO_KEY, "1");
 }

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { MusicToggle } from "@/components/MusicToggle";
+import { Screen } from "@/components/Screen";
 import { useRef, useState } from "react";
 import { useGym } from "@/components/GymProvider";
 import { clearLog, exportLogJson } from "@/lib/storage";
@@ -13,8 +14,8 @@ export default function SettingsPage() {
   const [msg, setMsg] = useState("");
 
   return (
-    <div className="mx-auto min-h-dvh max-w-lg px-4 py-5">
-      <div className="flex items-center justify-between">
+    <Screen>
+      <div className="flex shrink-0 items-center justify-between">
         <Link
           href={withBase("/")}
           className="font-mono text-[11px] uppercase tracking-[0.2em] text-muted"
@@ -23,15 +24,14 @@ export default function SettingsPage() {
         </Link>
         <MusicToggle compact />
       </div>
-      <h1 className="mt-3 font-display text-5xl">Settings</h1>
-      <p className="mt-3 rounded-2xl border border-plasma/40 px-4 py-3 font-mono text-xs uppercase tracking-[0.16em] text-plasma">
+      <h1 className="mt-2 shrink-0 font-display text-4xl leading-none">Settings</h1>
+      <p className="mt-2 shrink-0 rounded-2xl border border-plasma/40 px-3 py-2 font-mono text-[10px] uppercase tracking-[0.14em] text-plasma">
         Local-only · 0 bytes leave this device
       </p>
-      <p className="mt-4 text-sm leading-relaxed text-muted">
-        June 2177. The sphere has been lit for 83 years. Extropic silicon runs it.
-        You train so a human can still take panel K-17. Nothing here phones home.
+      <p className="mt-2 shrink-0 text-sm leading-snug text-muted">
+        Private drills on this phone. Nothing here phones home.
       </p>
-      <div className="mt-6 space-y-3">
+      <div className="mt-3 flex min-h-0 flex-1 flex-col justify-center gap-2">
         <button
           type="button"
           className="card-neon w-full rounded-2xl px-4 py-3 text-left"
@@ -84,12 +84,11 @@ export default function SettingsPage() {
           Wipe local log
         </button>
       </div>
-      {msg && <p className="mt-4 text-sm text-amber">{msg}</p>}
-      <p className="mt-8 text-xs leading-relaxed text-muted">
-        Voice stays in RAM for replay of the current set. The training log lives in
-        localStorage. Quiet mode is for when you cannot speak. This gym is MIT
-        licensed open source.
+      {msg && <p className="mt-2 shrink-0 text-sm text-amber">{msg}</p>}
+      <p className="mt-2 shrink-0 text-[11px] leading-snug text-muted">
+        Voice stays in RAM for the current set. The log lives in localStorage. Quiet
+        mode is for when you cannot speak.
       </p>
-    </div>
+    </Screen>
   );
 }

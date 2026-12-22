@@ -23,16 +23,19 @@ export function WorkoutHeader({
   onToggleQuiet: () => void;
 }) {
   return (
-    <header className="px-4 pt-4">
+    <header className="shrink-0">
       <div className="flex items-center justify-between gap-2">
         <Link
           href={withBase("/")}
-          className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-white/20 text-lg"
+          className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-white/20 text-lg"
           aria-label="Exit set"
         >
           ×
         </Link>
-        <div className="flex shrink-0 items-center gap-1.5">
+        <p className="font-display text-4xl leading-none tracking-wide text-white">
+          {formatClock(remainingMs)}
+        </p>
+        <div className="flex shrink-0 items-center gap-1">
           <MusicToggle compact />
           <button
             type="button"
@@ -44,15 +47,12 @@ export function WorkoutHeader({
             }`}
             aria-pressed={!quiet}
           >
-            {quiet ? "Type instead" : "Talking"}
+            {quiet ? "Type" : "Talk"}
           </button>
         </div>
       </div>
-      <p className="mt-2 text-center font-mono text-[10px] uppercase tracking-[0.18em] text-white/70">
+      <p className="mt-1 truncate text-center font-mono text-[10px] uppercase tracking-[0.16em] text-white/70">
         {kicker}
-      </p>
-      <p className="mt-1 text-center font-display text-7xl leading-none tracking-wide text-white sm:text-8xl">
-        {formatClock(remainingMs)}
       </p>
     </header>
   );
@@ -68,20 +68,18 @@ export function TranscriptPane({
   quiet: boolean;
 }) {
   return (
-    <div className="px-4">
-      <label className="text-[10px] uppercase tracking-[0.2em] text-muted">
+    <div className="shrink-0">
+      <label className="text-[9px] uppercase tracking-[0.18em] text-muted">
         {quiet ? "Type the chain" : "Spoken stream (local)"}
       </label>
       <textarea
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        rows={3}
+        rows={2}
         placeholder={
-          quiet
-            ? "Quiet mode. Type the reasoning here."
-            : "Talk it through. Words land here if speech recognition is on."
+          quiet ? "Quiet mode. Type here." : "Talk it through. Words land here."
         }
-        className="mt-1 w-full rounded-2xl border border-white/15 bg-black/40 px-3 py-2 text-sm outline-none focus:border-plasma"
+        className="mt-0.5 h-12 w-full resize-none rounded-xl border border-white/15 bg-black/40 px-2 py-1 text-sm outline-none focus:border-plasma"
       />
     </div>
   );

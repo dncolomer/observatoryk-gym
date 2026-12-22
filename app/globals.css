@@ -32,8 +32,9 @@ html,
 body {
   background: var(--ink);
   color: var(--text);
-  min-height: 100%;
-  overflow-x: hidden;
+  height: 100dvh;
+  max-height: 100dvh;
+  overflow: hidden;
 }
 
 body {

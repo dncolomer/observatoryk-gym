@@ -1,15 +1,15 @@
 "use client";
 
 import Link from "next/link";
+import { useState } from "react";
 import { DECOMPOSITIONS } from "@/lib/exercises/decomposition";
 import { FERMIS } from "@/lib/exercises/fermi";
 import { REBUILDS } from "@/lib/exercises/rebuild";
 import { SYSTEMS } from "@/lib/exercises/systems";
 import { MusicToggle } from "@/components/MusicToggle";
-import { LIFT_DEFAULT_BOUND, loadBound, saveBound } from "@/lib/session";
+import { Screen } from "@/components/Screen";
 import { withBase } from "@/lib/paths";
-import { LIFT_META, type BoundMinutes, type LiftId } from "@/lib/types";
-import { useEffect, useState } from "react";
+import { LIFT_META, type LiftId } from "@/lib/types";
 
 const CATALOG: Record<
   LiftId,
@@ -40,15 +40,12 @@ const CATALOG: Record<
 export function LiftPicker({ lift }: { lift: LiftId }) {
   const meta = LIFT_META[lift];
   const items = CATALOG[lift];
-  const [bound, setBound] = useState<BoundMinutes>(LIFT_DEFAULT_BOUND[lift]);
-
-  useEffect(() => {
-    setBound(loadBound(lift));
-  }, [lift]);
+  const [i, setI] = useState(0);
+  const item = items[i];
 
   return (
-    <div className="mx-auto min-h-dvh max-w-lg px-4 py-5">
-      <div className="flex items-center justify-between">
+    <Screen>
+      <div className="flex shrink-0 items-center justify-between">
         <Link
           href={withBase("/")}
           className="font-mono text-[11px] uppercase tracking-[0.2em] text-muted"
@@ -57,51 +54,49 @@ export function LiftPicker({ lift }: { lift: LiftId }) {
         </Link>
         <MusicToggle compact />
       </div>
-      <h1 className="mt-3 font-display text-5xl tracking-wide">{meta.name}</h1>
-      <p className="mt-1 text-sm text-plasma">{meta.muscle}</p>
-      <p className="mt-2 text-sm text-muted">{meta.blurb}</p>
-      <p className="mt-5 text-[11px] uppercase tracking-[0.2em] text-muted">
-        Bound
-      </p>
-      <div className="mt-2 flex gap-2">
-        {([5, 10, 15] as const).map((m) => (
+      <h1 className="mt-2 shrink-0 font-display text-4xl leading-none tracking-wide">
+        {meta.name}
+      </h1>
+      <p className="mt-1 shrink-0 text-sm text-plasma">{meta.muscle}</p>
+      <p className="mt-1 shrink-0 text-sm text-muted">{meta.blurb}</p>
+
+      <div className="mt-3 flex min-h-0 flex-1 flex-col">
+        <p className="text-center font-mono text-[11px] uppercase tracking-[0.2em] text-muted">
+          {String(i + 1).padStart(2, "0")} / {String(items.length).padStart(2, "0")}
+        </p>
+        <div className="card-neon mt-2 flex min-h-0 flex-1 flex-col justify-center rounded-2xl px-4 py-4">
+          <div className="font-display text-4xl leading-none tracking-wide">
+            {item.title}
+          </div>
+          <div className="mt-2 text-sm text-muted">{item.setting}</div>
+        </div>
+        <div className="mt-3 flex shrink-0 items-center gap-2">
           <button
-            key={m}
             type="button"
-            onClick={() => {
-              setBound(m);
-              saveBound(lift, m);
-            }}
-            className={`min-h-11 flex-1 rounded-full border font-display text-xl ${
-              bound === m
-                ? "border-amber bg-amber/15 text-amber-hot"
-                : "border-white/20 text-white/70"
-            }`}
+            className="grid h-12 w-12 place-items-center rounded-full border border-white/20 text-xl disabled:opacity-30"
+            aria-label="Previous"
+            disabled={i === 0}
+            onClick={() => setI((n) => Math.max(0, n - 1))}
           >
-            {m}m
+            ‹
           </button>
-        ))}
-      </div>
-      <p className="mt-6 text-[11px] uppercase tracking-[0.2em] text-muted">
-        Think out loud. Mic opens on the set.
-      </p>
-      <div className="mt-3 flex flex-col gap-3">
-        {items.map((item, i) => (
           <Link
-            key={item.id}
-            href={withBase(`/lift/${lift}/${item.id}?bound=${bound}`)}
-            className="card-neon flex items-center gap-3 rounded-2xl px-4 py-3"
+            href={withBase(`/lift/${lift}/${item.id}`)}
+            className="btn-solar flex h-12 flex-1 items-center justify-center rounded-full font-display text-2xl tracking-wide"
           >
-            <div className="font-display text-2xl text-plasma">
-              {String(i + 1).padStart(2, "0")}
-            </div>
-            <div>
-              <div className="font-display text-2xl tracking-wide">{item.title}</div>
-              <div className="text-xs text-muted">{item.setting}</div>
-            </div>
+            Train this
           </Link>
-        ))}
+          <button
+            type="button"
+            className="grid h-12 w-12 place-items-center rounded-full border border-white/20 text-xl disabled:opacity-30"
+            aria-label="Next"
+            disabled={i === items.length - 1}
+            onClick={() => setI((n) => Math.min(items.length - 1, n + 1))}
+          >
+            ›
+          </button>
+        </div>
       </div>
-    </div>
+    </Screen>
   );
 }

@@ -10,20 +10,23 @@ export function VoiceOrb({
   speaking,
   status,
   prompt,
+  compact = false,
 }: {
   bands: number[];
   level: number;
   speaking: boolean;
   status: VoiceStatus;
   prompt: boolean;
+  compact?: boolean;
 }) {
   const live = status === "live";
   useEffect(() => {
     gymAudio.setDuck(live && speaking);
   }, [live, speaking]);
+  const box = compact ? "h-[4.6rem] w-[4.6rem]" : "h-28 w-28";
   return (
-    <div className="relative mx-auto w-full max-w-sm">
-      <div className="relative mx-auto h-40 w-40">
+    <div className="relative mx-auto w-full shrink-0">
+      <div className={`relative mx-auto ${box}`}>
         <div
           className="absolute inset-0 rounded-full"
           style={{
@@ -71,26 +74,24 @@ export function VoiceOrb({
           })}
         </svg>
       </div>
-      <div className="mt-1 text-center">
-        <p className="font-display text-2xl tracking-[0.14em] text-amber glow-amber">
-          {status === "quiet"
-            ? "Quiet mode"
-            : status === "denied"
-              ? "Mic blocked"
-              : status === "requesting"
-                ? "Mic live in a second"
-                : status === "unsupported"
-                  ? "No mic API"
-                  : speaking
-                    ? "Think out loud · mic active"
-                    : "Think out loud · waiting"}
+      <p className="mt-0.5 text-center font-display text-lg leading-none tracking-[0.12em] text-amber glow-amber">
+        {status === "quiet"
+          ? "Quiet mode"
+          : status === "denied"
+            ? "Mic blocked"
+            : status === "requesting"
+              ? "Mic live in a second"
+              : status === "unsupported"
+                ? "No mic API"
+                : speaking
+                  ? "Think out loud"
+                  : "Think out loud"}
+      </p>
+      {prompt && live && (
+        <p className="text-center text-[11px] text-plasma glow-plasma">
+          Keep talking it through
         </p>
-        {prompt && live && (
-          <p className="mt-1 text-sm text-plasma glow-plasma">
-            Keep talking it through out loud
-          </p>
-        )}
-      </div>
+      )}
     </div>
   );
 }

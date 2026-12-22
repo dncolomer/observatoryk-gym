@@ -9,7 +9,7 @@ const LIFTS: LiftId[] = ["systems", "decomposition", "rebuild", "fermi"];
 
 export default function LiftIndexPage() {
   return (
-    <Suspense fallback={<p className="p-8 text-center text-muted">Loading lift…</p>}>
+    <Suspense fallback={<p className="grid h-dvh place-items-center text-muted">Loading lift…</p>}>
       <LiftInner />
     </Suspense>
   );

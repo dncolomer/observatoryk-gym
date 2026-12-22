@@ -5,8 +5,8 @@ import { useEffect, useMemo, useState } from "react";
 import { BayHub } from "@/components/BayHub";
 import { MusicToggle } from "@/components/MusicToggle";
 import { LogRepModal } from "@/components/LogRepModal";
+import { Screen } from "@/components/Screen";
 import { useGym } from "@/components/GymProvider";
-import { LIFT_DEFAULT_BOUND } from "@/lib/session";
 import { weekStats } from "@/lib/storage";
 import { withBase } from "@/lib/paths";
 import { LIFT_META, type LiftId, type Rpe } from "@/lib/types";
@@ -25,7 +25,7 @@ const CARDS: {
 function Icon({ name }: { name: string }) {
   if (name === "candle") {
     return (
-      <svg viewBox="0 0 32 32" className="h-9 w-9 text-plasma">
+      <svg viewBox="0 0 32 32" className="h-7 w-7 text-plasma">
         <path
           d="M16 4c2 3 2 5 0 7-2-2-2-4 0-7z"
           fill="currentColor"
@@ -38,7 +38,7 @@ function Icon({ name }: { name: string }) {
   }
   if (name === "target") {
     return (
-      <svg viewBox="0 0 32 32" className="h-9 w-9 text-plasma">
+      <svg viewBox="0 0 32 32" className="h-7 w-7 text-plasma">
         <circle cx="16" cy="16" r="11" fill="none" stroke="currentColor" strokeWidth="2" />
         <circle cx="16" cy="16" r="6" fill="none" stroke="currentColor" strokeWidth="2" />
         <circle cx="16" cy="16" r="2" fill="currentColor" />
@@ -47,7 +47,7 @@ function Icon({ name }: { name: string }) {
   }
   if (name === "cycle") {
     return (
-      <svg viewBox="0 0 32 32" className="h-9 w-9 text-amber">
+      <svg viewBox="0 0 32 32" className="h-7 w-7 text-amber">
         <path
           d="M8 16a8 8 0 0 1 13-6l1-3 4 7-8 1 2-3a6 6 0 1 0 3 7"
           fill="none"
@@ -59,7 +59,7 @@ function Icon({ name }: { name: string }) {
     );
   }
   return (
-    <svg viewBox="0 0 32 32" className="h-9 w-9 text-plasma">
+    <svg viewBox="0 0 32 32" className="h-7 w-7 text-plasma">
       <circle cx="16" cy="16" r="3" fill="currentColor" />
       {Array.from({ length: 8 }).map((_, i) => {
         const a = (i / 8) * Math.PI * 2;
@@ -100,81 +100,70 @@ export function HomeFloor() {
   );
 
   return (
-    <div className="mx-auto flex min-h-dvh w-full max-w-lg flex-col overflow-x-hidden px-4 pb-8 pt-4">
-      <header className="flex flex-wrap items-center justify-between gap-2">
-        <h1 className="font-display text-3xl tracking-[0.06em] sm:text-4xl">
+    <Screen>
+      <header className="flex shrink-0 items-center justify-between gap-2">
+        <h1 className="font-display text-[1.85rem] leading-none tracking-[0.06em]">
           Observatory-K <span className="text-white/40">//</span> Gym
         </h1>
-        <div className="flex items-center gap-2">
-          <MusicToggle />
-          <span className="rounded-full border border-plasma px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.16em] text-plasma shadow-[0_0_12px_#19d7ff]">
-            Local only
+        <div className="flex items-center gap-1.5">
+          <MusicToggle compact />
+          <span className="rounded-full border border-plasma px-2 py-0.5 font-mono text-[9px] uppercase tracking-[0.14em] text-plasma">
+            Local
           </span>
         </div>
       </header>
-      <p className="mt-1 font-mono text-[11px] uppercase tracking-[0.18em] text-muted">
-        Cognitive Conditioning Bay · June 2177
+      <p className="mt-0.5 shrink-0 font-mono text-[10px] uppercase tracking-[0.16em] text-muted">
+        Think out loud. Four simple drills.
       </p>
 
-      <div className="mt-4">
-        <BayHub size={280} minutes={ready ? stats.minutes : 0} />
+      <div className="flex min-h-0 flex-1 items-center justify-center py-1">
+        <BayHub size={128} minutes={ready ? stats.minutes : 0} />
       </div>
 
-      <div className="relative z-20 mt-2 flex justify-center gap-2">
-        <Link
-          href={withBase("/log")}
-          className="rounded-full border border-white/15 px-3 py-1 text-[11px] uppercase tracking-[0.16em] text-muted"
-        >
-          Training log
-        </Link>
-        <Link
-          href={withBase("/settings")}
-          className="rounded-full border border-white/15 px-3 py-1 text-[11px] uppercase tracking-[0.16em] text-muted"
-        >
-          Settings
-        </Link>
-      </div>
-
-      <div className="mt-5 flex flex-col gap-3">
+      <div className="grid shrink-0 grid-cols-2 gap-2">
         {CARDS.map((c) => {
           const meta = LIFT_META[c.id];
-          const bound = LIFT_DEFAULT_BOUND[c.id];
           return (
             <Link
               key={c.id}
               href={withBase(`/lift/${c.id}`)}
-              className={`flex items-center gap-3 rounded-2xl px-3 py-3 ${
+              className={`flex min-h-[5.4rem] flex-col justify-between rounded-2xl px-2.5 py-2 ${
                 c.tone === "amber" ? "card-neon-amber" : "card-neon"
               }`}
             >
-              <div className="grid h-14 w-14 place-items-center rounded-xl border border-white/10 bg-black/40">
+              <div className="flex items-center gap-2">
                 <Icon name={c.icon} />
-              </div>
-              <div className="min-w-0 flex-1">
-                <div className="font-display text-2xl leading-none tracking-wide">
+                <div className="font-display text-[1.05rem] leading-[0.95] tracking-wide">
                   {meta.name}
                 </div>
-                <p className="mt-1 text-xs leading-snug text-muted">{meta.blurb}</p>
               </div>
-              <div className="grid h-12 w-12 place-items-center rounded-xl border border-white/20 font-display text-lg text-plasma">
-                {bound}m
-              </div>
+              <p className="text-[11px] leading-tight text-muted">{meta.blurb}</p>
             </Link>
           );
         })}
       </div>
 
-      <button
-        type="button"
-        onClick={() => setOpen(true)}
-        className="btn-solar mt-5 min-h-14 w-full rounded-full font-display text-2xl tracking-[0.08em]"
-      >
-        + Log real-world rep
-      </button>
-
-      <p className="mt-6 text-center font-mono text-[10px] uppercase tracking-[0.2em] text-white/35">
-        Local-only · 0 bytes leave this device
-      </p>
+      <div className="mt-2 flex shrink-0 gap-2">
+        <Link
+          href={withBase("/log")}
+          className="flex-1 rounded-full border border-white/15 py-2 text-center text-[11px] uppercase tracking-[0.14em] text-muted"
+        >
+          Log
+        </Link>
+        <Link
+          href={withBase("/settings")}
+          className="flex-1 rounded-full border border-white/15 py-2 text-center text-[11px] uppercase tracking-[0.14em] text-muted"
+        >
+          Settings
+        </Link>
+        <button
+          type="button"
+          onClick={() => setOpen(true)}
+          className="btn-solar flex-[1.4] rounded-full py-2 font-display text-lg tracking-[0.06em]"
+        >
+          + Rep
+        </button>
+      </div>
 
       <LogRepModal
         open={open}
@@ -193,6 +182,6 @@ export function HomeFloor() {
           });
         }}
       />
-    </div>
+    </Screen>
   );
 }

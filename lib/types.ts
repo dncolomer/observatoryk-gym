@@ -8,7 +8,7 @@ export type SessionKind = "in-app" | "real-world";
 
 export type Rpe = 1 | 2 | 3 | 4 | 5;
 
-export type BoundMinutes = 5 | 10 | 15;
+export type BoundMinutes = 3 | 5 | 10;
 
 export type SessionRecord = {
   id: string;
@@ -37,26 +37,40 @@ export const RPE_LABELS: Record<Rpe, string> = {
 
 export const LIFT_META: Record<
   LiftId,
-  { name: string; muscle: string; blurb: string }
+  {
+    name: string;
+    muscle: string;
+    blurb: string;
+    how: string;
+    talk: string;
+  }
 > = {
   systems: {
     name: "Systems Tracing",
     muscle: "Conditioning",
-    blurb: "Hold a small machine in your head. Step it twice. Check the delta.",
+    blurb: "Guess two steps. Watch it run.",
+    how: "You get a tiny everyday setup with a few boxes and one-line rules. Guess what it looks like after two steps.",
+    talk: "Say your guess out loud as you work. Then lock in and watch it simulate.",
   },
   decomposition: {
     name: "Decomposition",
     muscle: "Compound",
-    blurb: "Cut a messy system into parts, constraints, and failure modes.",
+    blurb: "Split a real job into parts.",
+    how: "You get an everyday situation. Break it into three lists: Parts, Limits, and What Could Go Wrong.",
+    talk: "Talk each list out loud. Keep it short. Then lock it in.",
   },
   rebuild: {
     name: "First-Principles Rebuild",
     muscle: "Strength",
-    blurb: "Rebuild a mechanism from a blank slate. Then inspect the gaps.",
+    blurb: "Explain a familiar thing from scratch.",
+    how: "You get something everyone knows. Explain how it works from scratch, as if to a friend.",
+    talk: "Talk the whole explanation out loud. Then compare with three short bullets.",
   },
   fermi: {
     name: "Fermi Estimation",
     muscle: "Endurance",
-    blurb: "Bracket an unknown. Write the chain. Lock a low, best, and high.",
+    blurb: "Rough numbers from simple steps.",
+    how: "You get a fun everyday number. Build a three-step rough chain, then lock a low, a best, and a high.",
+    talk: "Talk the chain out loud. Do not hunt for the perfect number.",
   },
 };

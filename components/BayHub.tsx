@@ -94,11 +94,11 @@ export function BayHub({
       </svg>
       {typeof minutes === "number" && (
         <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center">
-          <div className="font-display text-[4.2rem] leading-none tracking-tight text-white drop-shadow-[0_4px_18px_rgba(0,0,0,0.9)] sm:text-[4.8rem]">
+          <div className="font-display text-[2.6rem] leading-none tracking-tight text-white drop-shadow-[0_4px_18px_rgba(0,0,0,0.9)]">
             {minutes}
-            <span className="ml-1 text-[2rem]">MIN</span>
+            <span className="ml-1 text-[1.1rem]">MIN</span>
           </div>
-          <div className="mt-1 max-w-[11rem] text-[11px] font-semibold uppercase tracking-[0.2em] text-white/90">
+          <div className="mt-0.5 max-w-[8.5rem] text-[9px] font-semibold uppercase tracking-[0.16em] text-white/90">
             Unassisted this week
           </div>
         </div>

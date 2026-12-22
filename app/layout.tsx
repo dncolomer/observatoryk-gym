@@ -51,9 +51,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${outfit.variable} ${bebas.variable} ${jetbrains.variable} h-full antialiased`}
+      className={`${outfit.variable} ${bebas.variable} ${jetbrains.variable} h-dvh overflow-hidden antialiased`}
     >
-      <body className="min-h-full">
+      <body className="h-dvh overflow-hidden">
         <GymProvider>
           <RegisterSW />
           {children}

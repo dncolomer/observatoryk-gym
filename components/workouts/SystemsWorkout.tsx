@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
+import { Screen } from "@/components/Screen";
 import { SetComplete } from "@/components/SetComplete";
 import { SystemsBoard } from "@/components/SystemsBoard";
 import { TranscriptPane, WorkoutHeader } from "@/components/WorkoutChrome";
@@ -69,9 +70,9 @@ export function SystemsWorkout({
   const deltaLine = `Model delta: ${mismatches.length}/${ex.predict.length} nodes`;
 
   return (
-    <div className="mx-auto min-h-dvh max-w-lg pb-8">
+    <Screen>
       <WorkoutHeader
-        kicker={`Systems tracing · ${ex.title}`}
+        kicker={`Systems · ${ex.title}`}
         remainingMs={remaining}
         quiet={quiet}
         onToggleQuiet={() => {
@@ -80,35 +81,29 @@ export function SystemsWorkout({
           saveQuiet(next);
         }}
       />
-      <p className="px-4 pt-2 text-center text-sm text-muted">{ex.brief}</p>
-      <ul className="mt-2 space-y-1 px-6 text-xs text-white/70">
-        {ex.rules.map((r) => (
-          <li key={r}>· {r}</li>
-        ))}
-      </ul>
-      <p className="mt-3 text-center font-mono text-[11px] uppercase tracking-[0.2em] text-plasma">
+      {phase === "trace" && (
+        <>
+          <p className="mt-1 shrink-0 text-center text-xs text-muted">{ex.brief}</p>
+          <ul className="mt-1 shrink-0 space-y-0.5 text-[11px] leading-tight text-white/70">
+            {ex.rules.map((r) => (
+              <li key={r}>· {r}</li>
+            ))}
+          </ul>
+        </>
+      )}
+      <p className="mt-1 shrink-0 text-center font-mono text-[10px] uppercase tracking-[0.18em] text-plasma">
         {phase === "trace"
           ? "Predict t+2"
           : phase === "run"
             ? `Run t=${tick}`
             : "Inspect"}
       </p>
-      <SystemsBoard
-        ex={ex}
-        state={frames[phase === "trace" ? 0 : tick]}
-        predict={predict}
-        onPredict={(id, value) =>
-          setPredict((p) => ({ ...p, [id]: Number.isFinite(value) ? value : 0 }))
-        }
-        locked={phase !== "trace"}
-        highlight={phase === "run" && tick === 2 ? actualT2 : undefined}
-      />
-      {phase === "run" && tick === 2 && (
-        <div className="mx-4 mt-2 overflow-hidden rounded-2xl border border-white/10">
-          <table className="w-full text-left text-xs">
+      {phase === "run" && tick === 2 ? (
+        <div className="mt-1 min-h-0 flex-1 overflow-hidden rounded-xl border border-white/10">
+          <table className="w-full text-left text-[11px]">
             <thead className="bg-white/5 font-mono uppercase tracking-wider text-muted">
               <tr>
-                <th className="px-3 py-2">Node</th>
+                <th className="px-2 py-1">Node</th>
                 <th>Yours</th>
                 <th>Run</th>
               </tr>
@@ -116,7 +111,7 @@ export function SystemsWorkout({
             <tbody>
               {ex.predict.map((id) => (
                 <tr key={id} className="border-t border-white/10">
-                  <td className="px-3 py-2">{ex.nodes.find((n) => n.id === id)?.label}</td>
+                  <td className="px-2 py-1">{ex.nodes.find((n) => n.id === id)?.label}</td>
                   <td className="font-mono">{predict[id]}</td>
                   <td
                     className={`font-mono ${
@@ -130,9 +125,21 @@ export function SystemsWorkout({
             </tbody>
           </table>
         </div>
+      ) : (
+        <SystemsBoard
+          ex={ex}
+          state={frames[phase === "trace" ? 0 : tick]}
+          predict={predict}
+          onPredict={(id, value) =>
+            setPredict((p) => ({ ...p, [id]: Number.isFinite(value) ? value : 0 }))
+          }
+          locked={phase !== "trace"}
+          highlight={undefined}
+        />
       )}
-      <div className="mt-2">
+      <div className="mt-1 shrink-0">
         <VoiceOrb
+          compact
           bands={voice.bands}
           level={voice.level}
           speaking={voice.speaking}
@@ -145,24 +152,21 @@ export function SystemsWorkout({
         onChange={voice.setTranscript}
         quiet={quiet}
       />
-      {voice.replayUrl && phase !== "trace" && (
-        <audio className="mx-auto mt-2 block w-[90%]" src={voice.replayUrl} controls />
-      )}
       {phase === "trace" ? (
         <button
           type="button"
-          className="btn-solar mx-4 mt-4 min-h-14 w-[calc(100%-2rem)] rounded-full font-display text-2xl tracking-wide"
+          className="btn-solar mt-2 min-h-11 w-full shrink-0 rounded-full font-display text-xl tracking-wide"
           onClick={() => {
             setPhase("run");
             setTick(0);
           }}
         >
-          Lock and run simulation
+          Lock and run
         </button>
       ) : (
         <button
           type="button"
-          className="btn-solar mx-4 mt-4 min-h-14 w-[calc(100%-2rem)] rounded-full font-display text-2xl tracking-wide"
+          className="btn-solar mt-2 min-h-11 w-full shrink-0 rounded-full font-display text-xl tracking-wide"
           disabled={tick < 2}
           onClick={() => {
             voice.stopAndFinalize();
@@ -194,7 +198,7 @@ export function SystemsWorkout({
           }}
         />
       )}
-    </div>
+    </Screen>
   );
 }
 
