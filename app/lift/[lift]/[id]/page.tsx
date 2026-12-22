@@ -1,7 +1,7 @@
 "use client";
 
 import { Suspense, useCallback, useState } from "react";
-import { useParams } from "next/navigation";
+import { useParams, useSearchParams } from "next/navigation";
 import { CountdownGate } from "@/components/CountdownGate";
 import { DecompositionWorkout, FermiWorkout, RebuildWorkout } from "@/components/workouts/TextWorkouts";
 import { SystemsWorkout } from "@/components/workouts/SystemsWorkout";
@@ -21,7 +21,9 @@ export default function WorkoutPage() {
 
 function WorkoutInner() {
   const params = useParams<{ lift: string; id: string }>();
+  const search = useSearchParams();
   const lift = params.lift as LiftId;
+  const voiceOn = search.get("voice") === "1";
   const [liveBound, setLiveBound] = useState<BoundMinutes | null>(null);
   const onStart = useCallback((b: BoundMinutes) => setLiveBound(b), []);
 
@@ -32,22 +34,22 @@ function WorkoutInner() {
   if (lift === "systems") {
     const ex = getSystems(params.id);
     if (!ex) return <Missing />;
-    return <SystemsWorkout ex={ex} bound={liveBound} />;
+    return <SystemsWorkout ex={ex} bound={liveBound} voiceOn={voiceOn} />;
   }
   if (lift === "decomposition") {
     const ex = getDecomp(params.id);
     if (!ex) return <Missing />;
-    return <DecompositionWorkout ex={ex} bound={liveBound} />;
+    return <DecompositionWorkout ex={ex} bound={liveBound} voiceOn={voiceOn} />;
   }
   if (lift === "rebuild") {
     const ex = getRebuild(params.id);
     if (!ex) return <Missing />;
-    return <RebuildWorkout ex={ex} bound={liveBound} />;
+    return <RebuildWorkout ex={ex} bound={liveBound} voiceOn={voiceOn} />;
   }
   if (lift === "fermi") {
     const ex = getFermi(params.id);
     if (!ex) return <Missing />;
-    return <FermiWorkout ex={ex} bound={liveBound} />;
+    return <FermiWorkout ex={ex} bound={liveBound} voiceOn={voiceOn} />;
   }
   return <Missing />;
 }

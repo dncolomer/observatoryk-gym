@@ -2,7 +2,8 @@ import { DECOMPOSITIONS } from "@/lib/exercises/decomposition";
 import { FERMIS } from "@/lib/exercises/fermi";
 import { REBUILDS } from "@/lib/exercises/rebuild";
 import { SYSTEMS } from "@/lib/exercises/systems";
-import type { LiftId } from "@/lib/types";
+import { FEED_COPY } from "@/lib/feedCopy";
+import { SCENE_ART, type LiftId } from "@/lib/types";
 
 export const LIFT_ORDER: LiftId[] = [
   "systems",
@@ -18,7 +19,7 @@ export type FeedExercise = {
   example: string;
 };
 
-export type FeedItem = FeedExercise & { lift: LiftId };
+export type FeedItem = FeedExercise & { lift: LiftId; scene: string };
 
 function catalogRaw(lift: LiftId) {
   return lift === "systems"
@@ -34,7 +35,7 @@ export function catalogFor(lift: LiftId): FeedExercise[] {
   return catalogRaw(lift).map((ex) => ({
     id: ex.id,
     title: ex.title,
-    hook: ex.hook,
+    hook: FEED_COPY[ex.id] ?? ex.hook,
     example: ex.example,
   }));
 }
@@ -43,14 +44,17 @@ export function interleavedFeed(): FeedItem[] {
   const buckets = LIFT_ORDER.map((lift) =>
     catalogFor(lift).map((ex) => ({ ...ex, lift })),
   );
-  const out: FeedItem[] = [];
+  const out: Array<FeedExercise & { lift: LiftId }> = [];
   const max = Math.max(...buckets.map((b) => b.length));
   for (let i = 0; i < max; i++) {
     for (const bucket of buckets) {
       if (bucket[i]) out.push(bucket[i]);
     }
   }
-  return out;
+  return out.map((ex, i) => ({
+    ...ex,
+    scene: SCENE_ART[i % SCENE_ART.length],
+  }));
 }
 
 export function shuffleFeed(items: FeedItem[]): FeedItem[] {

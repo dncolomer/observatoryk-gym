@@ -13,7 +13,8 @@ export function MusicToggle({
   const [on, setOn] = useState(false);
 
   useEffect(() => {
-    setOn(gymAudio.isOn());
+    const t = window.setTimeout(() => setOn(gymAudio.isOn()), 0);
+    return () => window.clearTimeout(t);
   }, []);
 
   return (

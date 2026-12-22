@@ -2,18 +2,20 @@
 
 import { useEffect, useState } from "react";
 import { gymAudio } from "@/lib/audio";
-import { loadQuiet, saveQuiet } from "@/lib/session";
-import { useThinkOutLoud } from "@/lib/useThinkOutLoud";
+import { useEnergyVoice } from "@/lib/useEnergyVoice";
 import type { BoundMinutes } from "@/lib/types";
 
-export function useWorkoutClock(bound: BoundMinutes, stopped: boolean) {
+export function useWorkoutClock(
+  bound: BoundMinutes,
+  stopped: boolean,
+  voiceOn: boolean,
+  onFail: () => void,
+) {
   const [remaining, setRemaining] = useState(bound * 60 * 1000);
   const [started] = useState(() => Date.now());
-  const [quiet, setQuiet] = useState(false);
-  const voice = useThinkOutLoud({ active: !stopped, quiet });
+  const voice = useEnergyVoice({ active: !stopped && voiceOn, voiceOn, onFail });
 
   useEffect(() => {
-    setQuiet(loadQuiet());
     void gymAudio.cue("start");
   }, []);
 
@@ -28,12 +30,7 @@ export function useWorkoutClock(bound: BoundMinutes, stopped: boolean) {
   return {
     remaining,
     started,
-    quiet,
-    toggleQuiet: () => {
-      const next = !quiet;
-      setQuiet(next);
-      saveQuiet(next);
-    },
+    voiceOn,
     voice,
   };
 }
@@ -41,4 +38,8 @@ export function useWorkoutClock(bound: BoundMinutes, stopped: boolean) {
 export function formatElapsed(started: number) {
   const s = Math.max(1, Math.round((Date.now() - started) / 1000));
   return `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
+}
+
+export function elapsedSeconds(started: number) {
+  return Math.max(1, Math.round((Date.now() - started) / 1000));
 }

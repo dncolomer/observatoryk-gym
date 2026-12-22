@@ -16,14 +16,20 @@ export function PhoneGate({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     const mq = window.matchMedia("(min-width: 768px)");
     const sync = () => setDesktop(mq.matches);
-    sync();
     mq.addEventListener("change", sync);
-    setPreview(window.sessionStorage.getItem(PREVIEW_KEY) === "1");
-    return () => mq.removeEventListener("change", sync);
+    const t = window.setTimeout(() => {
+      sync();
+      setPreview(window.sessionStorage.getItem(PREVIEW_KEY) === "1");
+    }, 0);
+    return () => {
+      mq.removeEventListener("change", sync);
+      window.clearTimeout(t);
+    };
   }, []);
 
   useEffect(() => {
-    setHref(window.location.href);
+    const t = window.setTimeout(() => setHref(window.location.href), 0);
+    return () => window.clearTimeout(t);
   }, [pathname]);
 
   useEffect(() => {

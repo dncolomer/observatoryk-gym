@@ -12,7 +12,8 @@ export function LogSheet({ onClose }: { onClose: () => void }) {
   const [now, setNow] = useState<Date | null>(null);
   const [i, setI] = useState(0);
   useEffect(() => {
-    setNow(new Date());
+    const t = window.setTimeout(() => setNow(new Date()), 0);
+    return () => window.clearTimeout(t);
   }, []);
   const stats = useMemo(
     () =>

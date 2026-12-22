@@ -1,4 +1,5 @@
 "use client";
+/* eslint-disable react-hooks/set-state-in-effect */
 
 import { useCallback, useEffect, useRef, useState } from "react";
 
@@ -78,18 +79,21 @@ export function useThinkOutLoud(opts: {
   }, []);
 
   useEffect(() => {
-    setSpeechSupported(!!getRecognitionCtor());
+    const t = window.setTimeout(() => setSpeechSupported(!!getRecognitionCtor()), 0);
+    return () => window.clearTimeout(t);
   }, []);
 
   useEffect(() => {
     if (!active || quiet) {
-      if (quiet) setStatus("quiet");
+      const t = window.setTimeout(() => {
+        if (quiet) setStatus("quiet");
+      }, 0);
       teardown();
-      return;
+      return () => window.clearTimeout(t);
     }
     if (!navigator.mediaDevices?.getUserMedia) {
-      setStatus("unsupported");
-      return;
+      const t = window.setTimeout(() => setStatus("unsupported"), 0);
+      return () => window.clearTimeout(t);
     }
 
     let cancelled = false;

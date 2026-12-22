@@ -36,9 +36,11 @@ export function DrillWizard({
   const [count, setCount] = useState<3 | 2 | 1 | "GO" | null>(null);
 
   useEffect(() => {
-    const saved = loadBound(lift);
-    setBound(saved);
-    if (loadSkipIntro()) setPhase("example");
+    const t = window.setTimeout(() => {
+      setBound(loadBound(lift));
+      if (loadSkipIntro()) setPhase("example");
+    }, 0);
+    return () => window.clearTimeout(t);
   }, [lift]);
 
   useEffect(() => {

@@ -97,9 +97,13 @@ export type ThinkingStats = {
   totalSets: number;
   totalMinutes: number;
   streak: number;
+  bestStreak: number;
   activeDays: number;
   byLift: LiftBreakdown[];
   recent: SessionRecord[];
+  voiceReps: number;
+  avgTalk: number;
+  voiceRatio: number;
 };
 
 export function thinkingStats(sessions: SessionRecord[], now = new Date()): ThinkingStats {
@@ -131,12 +135,38 @@ export function thinkingStats(sessions: SessionRecord[], now = new Date()): Thin
     cursor = shiftDay(cursor, -1);
   }
 
+  const sortedDays = [...days].sort();
+  let bestStreak = 0;
+  let run = 0;
+  let prev: string | null = null;
+  for (const d of sortedDays) {
+    if (prev && shiftDay(prev, 1) === d) run += 1;
+    else run = 1;
+    bestStreak = Math.max(bestStreak, run);
+    prev = d;
+  }
+
+  const voiceSessions = sessions.filter((s) => s.thinkingOutLoud);
+  const avgTalk =
+    voiceSessions.length === 0
+      ? 0
+      : Math.round(
+          voiceSessions.reduce((acc, s) => acc + (s.talkingPct ?? 0), 0) /
+            voiceSessions.length,
+        );
+
   return {
     totalSets,
     totalMinutes,
     streak,
+    bestStreak,
     activeDays: days.size,
     byLift,
-    recent: sessions.slice(0, 3),
+    recent: sessions.slice(0, 4),
+    voiceReps: voiceSessions.length,
+    avgTalk,
+    voiceRatio: totalSets === 0 ? 0 : Math.round((voiceSessions.length / totalSets) * 100),
   };
 }
+
+export { localDay, todayKey };

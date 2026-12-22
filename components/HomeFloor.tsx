@@ -1,19 +1,17 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
+import { AuthGate } from "@/components/AuthGate";
 import { GuideSheet } from "@/components/GuideSheet";
 import { LiftArt } from "@/components/LiftArt";
 import { LiftIcon, LIFT_BADGE } from "@/components/LiftIcon";
+import { PreStartChoice } from "@/components/PreStartChoice";
 import { ThinkingAnalytics } from "@/components/ThinkingAnalytics";
+import { useGym } from "@/components/GymProvider";
 import { gymAudio } from "@/lib/audio";
-import {
-  FEED_COUNT,
-  interleavedFeed,
-  shuffleFeed,
-  type FeedItem,
-} from "@/lib/catalog";
+import { interleavedFeed, type FeedItem } from "@/lib/catalog";
+import { guestCanStart } from "@/lib/guest";
 import { withBasePath } from "@/lib/paths";
 import type { LiftId } from "@/lib/types";
 
@@ -62,25 +60,33 @@ function StatsIcon() {
 
 export function HomeFloor() {
   const search = useSearchParams();
+  const router = useRouter();
+  const { user } = useGym();
   const scroller = useRef<HTMLDivElement>(null);
-  const [feed, setFeed] = useState<FeedItem[]>(() => interleavedFeed());
+  const [feed] = useState<FeedItem[]>(() => interleavedFeed());
   const [slide, setSlide] = useState(0);
   const [music, setMusic] = useState(false);
   const [guide, setGuide] = useState(false);
   const [statsOpen, setStatsOpen] = useState(false);
+  const [authReason, setAuthReason] = useState<"stats" | "cap" | null>(null);
+  const [pending, setPending] = useState<FeedItem | null>(null);
 
   useEffect(() => {
-    setMusic(gymAudio.isOn());
-    const want = search.get("lift") as LiftId | null;
-    if (!want) return;
-    const i = interleavedFeed().findIndex((ex) => ex.lift === want);
-    if (i < 0) return;
-    setFeed(interleavedFeed());
-    setSlide(i);
-    requestAnimationFrame(() => {
+    const t = window.setTimeout(() => {
+      setMusic(gymAudio.isOn());
+      if (search.get("stats") === "1") {
+        if (user) setStatsOpen(true);
+        else setAuthReason("stats");
+      }
+      const want = search.get("lift") as LiftId | null;
+      if (!want) return;
+      const i = interleavedFeed().findIndex((ex) => ex.lift === want);
+      if (i < 0) return;
+      setSlide(i);
       scroller.current?.scrollTo({ top: i * (scroller.current.clientHeight || 0) });
-    });
-  }, [search]);
+    }, 0);
+    return () => window.clearTimeout(t);
+  }, [search, user]);
 
   const onScroll = () => {
     const el = scroller.current;
@@ -89,17 +95,26 @@ export function HomeFloor() {
     setSlide(Math.max(0, Math.min(feed.length - 1, i)));
   };
 
-  const current = feed[slide] ?? feed[0];
-
-  const shuffle = () => {
-    const cur = current;
-    let next = shuffleFeed(interleavedFeed());
-    if (next[0]?.id === cur?.id && next[0]?.lift === cur?.lift) {
-      next = [...next.slice(1), next[0]];
+  const begin = (ex: FeedItem) => {
+    if (!user && !guestCanStart()) {
+      setAuthReason("cap");
+      return;
     }
-    setFeed(next);
-    setSlide(0);
-    scroller.current?.scrollTo({ top: 0 });
+    setPending(ex);
+  };
+
+  const go = (ex: FeedItem, voice: boolean) => {
+    router.push(withBasePath(`/lift/${ex.lift}/${ex.id}?voice=${voice ? "1" : "0"}`));
+  };
+
+  const requestMic = async () => {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      stream.getTracks().forEach((t) => t.stop());
+      return true;
+    } catch {
+      return false;
+    }
   };
 
   return (
@@ -113,25 +128,20 @@ export function HomeFloor() {
             className="snap-slide relative h-[var(--gym-h)] w-full snap-start snap-always"
           >
             <LiftArt
-              lift={ex.lift}
+              src={ex.scene}
               className="absolute inset-0 h-full w-full"
               lazy={Math.abs(i - slide) > 2}
             />
-            <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(4,8,15,0.72)_0%,rgba(4,8,15,0.12)_28%,rgba(4,8,15,0.2)_58%,rgba(4,8,15,0.92)_100%)]" />
+            <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(4,8,15,0.55)_0%,rgba(4,8,15,0.08)_24%,rgba(4,8,15,0.28)_52%,rgba(4,8,15,0.96)_100%)]" />
 
             <div className="absolute left-4 top-[max(0.7rem,env(safe-area-inset-top))] z-10">
               <p className="text-[13px] font-semibold tracking-wide text-[#f2f7ff]/90">
                 Thinking Gym
               </p>
             </div>
-            <div className="absolute right-4 top-[max(0.75rem,env(safe-area-inset-top))] z-10">
-              <p className="font-mono text-[12px] text-[#f2f7ff]/75">
-                {i + 1} / {FEED_COUNT}
-              </p>
-            </div>
 
             {Math.abs(i - slide) <= 1 && (
-              <div className="absolute right-3 bottom-[168px] z-10 flex flex-col items-center gap-3.5">
+              <div className="absolute right-3 bottom-[200px] z-10 flex flex-col items-center gap-3.5">
                 <RailBtn
                   label="Music"
                   active={music}
@@ -139,10 +149,13 @@ export function HomeFloor() {
                 >
                   ♫
                 </RailBtn>
-                <RailBtn label="Shuffle" onClick={shuffle}>
-                  ↻
-                </RailBtn>
-                <RailBtn label="Stats" onClick={() => setStatsOpen(true)}>
+                <RailBtn
+                  label="Stats"
+                  onClick={() => {
+                    if (user) setStatsOpen(true);
+                    else setAuthReason("stats");
+                  }}
+                >
                   <StatsIcon />
                 </RailBtn>
                 <RailBtn label="Guide" onClick={() => setGuide(true)}>
@@ -151,32 +164,51 @@ export function HomeFloor() {
               </div>
             )}
 
-            <div className="absolute inset-x-0 bottom-0 z-10 px-4 pb-[max(0.85rem,env(safe-area-inset-bottom))] pt-16">
+            <div className="absolute inset-x-0 bottom-0 z-10 px-4 pb-[max(0.85rem,env(safe-area-inset-bottom))] pt-24">
               <p className="inline-flex items-center gap-2 rounded-none border border-[#5aaeff]/40 bg-accent/15 px-2.5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-accent-ice">
                 <LiftIcon lift={ex.lift} className="h-4 w-4" />
                 {LIFT_BADGE[ex.lift]}
               </p>
-              <h1 className="mt-2 max-w-[17.5rem] text-[30px] font-bold leading-[1.05] tracking-tight text-[#f2f7ff]">
+              <h1 className="mt-2 max-w-[18rem] text-[28px] font-bold leading-[1.08] tracking-tight text-[#f2f7ff]">
                 {ex.title}
               </h1>
-              <p className="mt-1.5 max-w-[16rem] text-[16px] leading-snug text-[#d7e6f8]">
+              <p className="mt-2 max-w-[20rem] text-[16px] leading-snug text-[#e4eef8]">
                 {ex.hook}
               </p>
-              <Link
-                href={withBasePath(`/lift/${ex.lift}/${ex.id}`)}
+              <button
+                type="button"
+                onClick={() => begin(ex)}
                 className="btn-primary mt-4 flex h-14 w-full items-center justify-center rounded-none text-lg"
               >
                 Start
-              </Link>
+              </button>
             </div>
           </section>
         ))}
       </div>
 
-      {guide && current && (
-        <GuideSheet lift={current.lift} example={current.example} onClose={() => setGuide(false)} />
+      {guide && <GuideSheet onClose={() => setGuide(false)} />}
+      {statsOpen && user && <ThinkingAnalytics onClose={() => setStatsOpen(false)} />}
+      {authReason && (
+        <AuthGate
+          reason={authReason}
+          onAuthed={() => {
+            if (authReason === "stats") setStatsOpen(true);
+          }}
+          onClose={() => setAuthReason(null)}
+        />
       )}
-      {statsOpen && <ThinkingAnalytics onClose={() => setStatsOpen(false)} />}
+      {pending && (
+        <PreStartChoice
+          onClose={() => setPending(null)}
+          onSilent={() => go(pending, false)}
+          onVoice={async () => {
+            const ok = await requestMic();
+            if (ok) go(pending, true);
+            return ok;
+          }}
+        />
+      )}
     </div>
   );
 }

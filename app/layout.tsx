@@ -23,7 +23,7 @@ const base = getBasePath();
 export const metadata: Metadata = {
   title: "Observatory-K Thinking Gym",
   description:
-    "Local-first cognitive workouts. Think out loud. No quizzes. 0 bytes leave this device.",
+    "Think out loud. Four cognitive workouts. Optional free account for streaks and analytics.",
   applicationName: "OK Gym",
   manifest: `${base}/manifest.json`,
   appleWebApp: {

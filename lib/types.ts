@@ -17,9 +17,13 @@ export type SessionRecord = {
   exerciseId: string;
   title: string;
   durationMin: number;
+  durationSeconds?: number;
   rpe: Rpe;
   kind: SessionKind;
   note?: string;
+  thinkingOutLoud?: boolean;
+  talkingPct?: number | null;
+  synced?: boolean;
 };
 
 export type LogStore = {
@@ -40,6 +44,36 @@ export const LIFT_ART: Record<LiftId, string> = {
   decomposition: "/cards/decomposition.jpg",
   rebuild: "/cards/first-principles.jpg",
   fermi: "/cards/fermi-estimation.jpg",
+};
+
+export const SCENE_ART = [
+  "/cards/systems-tracing.jpg",
+  "/cards/decomposition.jpg",
+  "/cards/first-principles.jpg",
+  "/cards/fermi-estimation.jpg",
+  "/cards/scene-05-library.jpg",
+  "/cards/scene-06-transit.jpg",
+  "/cards/scene-07-acoustics.jpg",
+  "/cards/scene-08-maritime.jpg",
+  "/cards/scene-09-conservatory.jpg",
+  "/cards/scene-10-clocktower.jpg",
+] as const;
+
+export const LIFT_CATEGORY: Record<
+  LiftId,
+  "systems-tracing" | "decomposition" | "first-principles" | "fermi-estimation"
+> = {
+  systems: "systems-tracing",
+  decomposition: "decomposition",
+  rebuild: "first-principles",
+  fermi: "fermi-estimation",
+};
+
+export const CATEGORY_LIFT: Record<string, LiftId> = {
+  "systems-tracing": "systems",
+  decomposition: "decomposition",
+  "first-principles": "rebuild",
+  "fermi-estimation": "fermi",
 };
 
 export const LIFT_META: Record<

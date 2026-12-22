@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { SetComplete } from "@/components/SetComplete";
+import { SignalLost } from "@/components/SignalLost";
 import { ThumbStepper } from "@/components/ThumbStepper";
 import { WorkoutShell } from "@/components/WorkoutChrome";
 import { useGym } from "@/components/GymProvider";
@@ -14,27 +15,30 @@ import {
 import { withBasePath } from "@/lib/paths";
 import { gymAudio } from "@/lib/audio";
 import { loggedMinutes } from "@/lib/session";
-import { formatElapsed, useWorkoutClock } from "@/lib/useWorkoutClock";
-import type { BoundMinutes, Rpe } from "@/lib/types";
+import { elapsedSeconds, formatElapsed, useWorkoutClock } from "@/lib/useWorkoutClock";
+import type { BoundMinutes } from "@/lib/types";
 
 export function SystemsWorkout({
   ex,
   bound,
+  voiceOn,
 }: {
   ex: SystemsExercise;
   bound: BoundMinutes;
+  voiceOn: boolean;
 }) {
   const router = useRouter();
-  const { log } = useGym();
+  const { log, user } = useGym();
   const [predict, setPredict] = useState<SimState>(() => {
     const s: SimState = {};
     for (const id of ex.predict) s[id] = ex.initial[id] ?? 0;
     return s;
   });
   const [phase, setPhase] = useState<"trace" | "run" | "done">("trace");
+  const [failed, setFailed] = useState(false);
   const [tick, setTick] = useState(0);
   const frames = useMemo(() => simulateToT2(ex), [ex]);
-  const clock = useWorkoutClock(bound, phase === "done");
+  const clock = useWorkoutClock(bound, phase === "done" || failed, voiceOn, () => setFailed(true));
 
   useEffect(() => {
     if (phase !== "run") return;
@@ -54,13 +58,10 @@ export function SystemsWorkout({
     <div className="relative h-[var(--gym-h)] max-h-[var(--gym-h)] overflow-hidden">
       <WorkoutShell
         lift="systems"
-        example={ex.example}
         remainingMs={clock.remaining}
-        quiet={clock.quiet}
-        onToggleQuiet={clock.toggleQuiet}
-        kicker={`Systems Tracing · ${ex.title}`}
-        prompt={scored ? "Here's how close your 2-minute guess landed." : ex.prompt}
-        cta={phase === "trace" ? "Lock in & watch" : "Finish set"}
+        kicker={ex.title}
+        prompt={scored ? "Match" : "Guess T+2"}
+        cta={phase === "trace" ? "Lock in" : "Finish set"}
         ctaDisabled={phase === "run" && tick < 2}
         onCta={() => {
           if (phase === "trace") {
@@ -71,7 +72,9 @@ export function SystemsWorkout({
           clock.voice.stopAndFinalize();
           setPhase("done");
         }}
-        voice={clock.voice}
+        voiceOn={voiceOn}
+        energy={clock.voice.energy}
+        talkingPct={clock.voice.talkingPct}
       >
         <div className="flex min-h-0 flex-1 flex-col gap-2">
           <div className="flex shrink-0 items-center justify-between gap-1 rounded-none border border-sky-300/25 bg-bg-elev px-2 py-2">
@@ -82,7 +85,7 @@ export function SystemsWorkout({
                     {node.label}
                   </span>
                   <span className="font-mono text-lg font-bold tabular-nums text-[#f2f7ff]">
-                    Now: {live[node.id] ?? 0}
+                    {live[node.id] ?? 0}
                   </span>
                 </div>
                 {i < ex.nodes.length - 1 && (
@@ -114,12 +117,17 @@ export function SystemsWorkout({
         </div>
       </WorkoutShell>
 
-      {phase === "done" && (
+      {failed && <SignalLost onRetry={() => window.location.reload()} />}
+
+      {phase === "done" && !failed && (
         <SetComplete
           elapsedLabel={formatElapsed(clock.started)}
-          voicePct={clock.quiet ? null : clock.voice.voiceActiveRatio}
+          talkingPct={voiceOn ? clock.voice.talkingPct : null}
+          voiceOn={voiceOn}
+          lift="systems"
+          title={ex.title}
           deltaLine={deltaLine}
-          onRpe={(rpe: Rpe) => {
+          onDone={() => {
             log({
               id: crypto.randomUUID(),
               at: new Date().toISOString(),
@@ -127,11 +135,17 @@ export function SystemsWorkout({
               exerciseId: ex.id,
               title: ex.title,
               durationMin: loggedMinutes(clock.started),
-              rpe,
+              durationSeconds: elapsedSeconds(clock.started),
+              rpe: 3,
               kind: "in-app",
+              thinkingOutLoud: voiceOn,
+              talkingPct: voiceOn ? clock.voice.talkingPct : null,
             });
             router.push(withBasePath("/"));
           }}
+          onAnalytics={
+            user ? () => router.push(withBasePath("/?stats=1")) : undefined
+          }
         />
       )}
     </div>

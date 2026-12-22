@@ -17,13 +17,14 @@ import type { FermiExercise } from "@/lib/exercises/fermi";
 import type { RebuildExercise } from "@/lib/exercises/rebuild";
 import { withBasePath } from "@/lib/paths";
 import { loggedMinutes } from "@/lib/session";
-import { formatElapsed, useWorkoutClock } from "@/lib/useWorkoutClock";
-import type { BoundMinutes, LiftId, Rpe } from "@/lib/types";
+import { elapsedSeconds, formatElapsed, useWorkoutClock } from "@/lib/useWorkoutClock";
+import type { BoundMinutes, LiftId } from "@/lib/types";
+import { SignalLost } from "@/components/SignalLost";
 
 function FinishOverlay({
   started,
-  quiet,
-  voicePct,
+  talkingPct,
+  voiceOn,
   lift,
   exerciseId,
   title,
@@ -31,8 +32,8 @@ function FinishOverlay({
   deltaLine,
 }: {
   started: number;
-  quiet: boolean;
-  voicePct: number;
+  talkingPct: number;
+  voiceOn: boolean;
   lift: LiftId;
   exerciseId: string;
   title: string;
@@ -40,13 +41,16 @@ function FinishOverlay({
   deltaLine?: string;
 }) {
   const router = useRouter();
-  const { log } = useGym();
+  const { log, user } = useGym();
   return (
     <SetComplete
       elapsedLabel={formatElapsed(started)}
-      voicePct={quiet ? null : voicePct}
+      talkingPct={voiceOn ? talkingPct : null}
+      voiceOn={voiceOn}
+      lift={lift}
+      title={title}
       deltaLine={deltaLine}
-      onRpe={(rpe: Rpe) => {
+      onDone={() => {
         log({
           id: crypto.randomUUID(),
           at: new Date().toISOString(),
@@ -54,12 +58,16 @@ function FinishOverlay({
           exerciseId,
           title,
           durationMin: loggedMinutes(started),
-          rpe,
+          durationSeconds: elapsedSeconds(started),
+          rpe: 3,
           kind: "in-app",
           note: extraNote,
+          thinkingOutLoud: voiceOn,
+          talkingPct: voiceOn ? talkingPct : null,
         });
         router.push(withBasePath("/"));
       }}
+      onAnalytics={user ? () => router.push(withBasePath("/?stats=1")) : undefined}
     />
   );
 }
@@ -73,15 +81,18 @@ const BUCKETS: { id: DecompBucket; label: string }[] = [
 export function DecompositionWorkout({
   ex,
   bound,
+  voiceOn,
 }: {
   ex: DecompExercise;
   bound: BoundMinutes;
+  voiceOn: boolean;
 }) {
   const [sort, setSort] = useState<Record<string, DecompBucket>>({});
   const [cursor, setCursor] = useState(0);
   const [history, setHistory] = useState<string[]>([]);
   const [done, setDone] = useState(false);
-  const clock = useWorkoutClock(bound, done);
+  const [failed, setFailed] = useState(false);
+  const clock = useWorkoutClock(bound, done || failed, voiceOn, () => setFailed(true));
   const start = useRef({ x: 0, y: 0 });
 
   const remaining = ex.pieces.filter((p) => !sort[p.id]);
@@ -116,19 +127,18 @@ export function DecompositionWorkout({
     <div className="relative h-[var(--gym-h)] max-h-[var(--gym-h)] overflow-hidden">
       <WorkoutShell
         lift="decomposition"
-        example={ex.example}
         remainingMs={clock.remaining}
-        quiet={clock.quiet}
-        onToggleQuiet={clock.toggleQuiet}
-        kicker={`Decomposition · ${ex.title}`}
-        prompt={ex.prompt}
+        kicker={ex.title}
+        prompt="First · Next · Skip"
         cta="Finish set"
         ctaDisabled={remaining.length > 0}
         onCta={() => {
           clock.voice.stopAndFinalize();
           setDone(true);
         }}
-        voice={clock.voice}
+        voiceOn={voiceOn}
+        energy={clock.voice.energy}
+        talkingPct={clock.voice.talkingPct}
       >
         <div className="flex min-h-0 flex-1 flex-col">
           {card ? (
@@ -207,11 +217,12 @@ export function DecompositionWorkout({
           </div>
         </div>
       </WorkoutShell>
-      {done && (
+      {failed && <SignalLost onRetry={() => window.location.reload()} />}
+      {done && !failed && (
         <FinishOverlay
           started={clock.started}
-          quiet={clock.quiet}
-          voicePct={clock.voice.voiceActiveRatio}
+          talkingPct={clock.voice.talkingPct}
+          voiceOn={voiceOn}
           lift="decomposition"
           exerciseId={ex.id}
           title={ex.title}
@@ -226,14 +237,17 @@ export function DecompositionWorkout({
 export function RebuildWorkout({
   ex,
   bound,
+  voiceOn,
 }: {
   ex: RebuildExercise;
   bound: BoundMinutes;
+  voiceOn: boolean;
 }) {
   const [stripped, setStripped] = useState<string[]>([]);
   const [kept, setKept] = useState<string[]>([]);
   const [done, setDone] = useState(false);
-  const clock = useWorkoutClock(bound, done);
+  const [failed, setFailed] = useState(false);
+  const clock = useWorkoutClock(bound, done || failed, voiceOn, () => setFailed(true));
 
   const toggleKeep = (item: string) => {
     setKept((k) => {
@@ -247,19 +261,18 @@ export function RebuildWorkout({
     <div className="relative h-[var(--gym-h)] max-h-[var(--gym-h)] overflow-hidden">
       <WorkoutShell
         lift="rebuild"
-        example={ex.example}
         remainingMs={clock.remaining}
-        quiet={clock.quiet}
-        onToggleQuiet={clock.toggleQuiet}
-        kicker={`First-Principles · ${ex.title}`}
-        prompt={ex.prompt}
+        kicker={ex.title}
+        prompt="Strip 4 · Keep 3"
         cta="Lock rebuild"
         ctaDisabled={stripped.length !== 4 || kept.length !== 3}
         onCta={() => {
           clock.voice.stopAndFinalize();
           setDone(true);
         }}
-        voice={clock.voice}
+        voiceOn={voiceOn}
+        energy={clock.voice.energy}
+        talkingPct={clock.voice.talkingPct}
       >
         <div className="flex min-h-0 flex-1 flex-col gap-2">
           <div className="flex min-h-0 flex-[1.1] flex-col overflow-hidden rounded-none border border-[rgba(124,200,255,0.2)] bg-surface p-2.5">
@@ -312,11 +325,12 @@ export function RebuildWorkout({
           </div>
         </div>
       </WorkoutShell>
-      {done && (
+      {failed && <SignalLost onRetry={() => window.location.reload()} />}
+      {done && !failed && (
         <FinishOverlay
           started={clock.started}
-          quiet={clock.quiet}
-          voicePct={clock.voice.voiceActiveRatio}
+          talkingPct={clock.voice.talkingPct}
+          voiceOn={voiceOn}
           lift="rebuild"
           exerciseId={ex.id}
           title={ex.title}
@@ -330,14 +344,17 @@ export function RebuildWorkout({
 export function FermiWorkout({
   ex,
   bound,
+  voiceOn,
 }: {
   ex: FermiExercise;
   bound: BoundMinutes;
+  voiceOn: boolean;
 }) {
   const [log10, setLog10] = useState(4);
   const [locked, setLocked] = useState(false);
   const [done, setDone] = useState(false);
-  const clock = useWorkoutClock(bound, done);
+  const [failed, setFailed] = useState(false);
+  const clock = useWorkoutClock(bound, done || failed, voiceOn, () => setFailed(true));
   const n = guessFromLog(log10);
 
   const nudge = (d: number) =>
@@ -347,13 +364,10 @@ export function FermiWorkout({
     <div className="relative h-[var(--gym-h)] max-h-[var(--gym-h)] overflow-hidden">
       <WorkoutShell
         lift="fermi"
-        example={ex.example}
         remainingMs={clock.remaining}
-        quiet={clock.quiet}
-        onToggleQuiet={clock.toggleQuiet}
-        kicker={`Fermi Estimation · ${ex.title}`}
-        prompt={ex.quantity}
-        cta={locked ? "Finish set" : "Lock in estimate"}
+        kicker={ex.title}
+        prompt={ex.unit}
+        cta={locked ? "Finish set" : "Lock in"}
         onCta={() => {
           if (!locked) {
             setLocked(true);
@@ -362,18 +376,17 @@ export function FermiWorkout({
           clock.voice.stopAndFinalize();
           setDone(true);
         }}
-        voice={clock.voice}
+        voiceOn={voiceOn}
+        energy={clock.voice.energy}
+        talkingPct={clock.voice.talkingPct}
       >
         <div className="flex min-h-0 flex-1 flex-col items-center justify-center">
           <p className="font-mono text-[52px] font-bold leading-none tabular-nums text-[#f2f7ff]">
             {formatGuess(n)}
           </p>
-          <p className="mt-2 text-sm text-muted">
-            {ex.unit} · 10² to 10⁹
-          </p>
-          {locked && (
+          {locked ? (
             <p className="mt-2 text-sm font-medium text-accent-ice">{ex.benchmarkLabel}</p>
-          )}
+          ) : null}
           <div className="mt-4 w-full px-1">
             <LogSlider
               log={log10}
@@ -405,11 +418,12 @@ export function FermiWorkout({
           </div>
         </div>
       </WorkoutShell>
-      {done && (
+      {failed && <SignalLost onRetry={() => window.location.reload()} />}
+      {done && !failed && (
         <FinishOverlay
           started={clock.started}
-          quiet={clock.quiet}
-          voicePct={clock.voice.voiceActiveRatio}
+          talkingPct={clock.voice.talkingPct}
+          voiceOn={voiceOn}
           lift="fermi"
           exerciseId={ex.id}
           title={ex.title}
