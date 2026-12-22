@@ -70,10 +70,7 @@ export function LiftPicker({ lift }: { lift: LiftId }) {
         <LiftArt lift={lift} className="absolute inset-0 h-full w-full" />
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#04080f]/95 via-[#04080f]/45 to-transparent" />
         <div className="relative mt-auto p-4 sm:p-6">
-          <span className="font-mono text-xs uppercase tracking-wider text-accent-light">
-            Scenario {i + 1}
-          </span>
-          <h2 className="mt-1 text-2xl font-bold leading-tight text-text sm:text-3xl">
+          <h2 className="text-2xl font-bold leading-tight text-[#f2f7ff] sm:text-3xl">
             {item.title}
           </h2>
           <p className="mt-1 text-sm text-[#c7daf0] sm:text-base">{item.setting}</p>

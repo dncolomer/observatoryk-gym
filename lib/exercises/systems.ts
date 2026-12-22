@@ -23,7 +23,7 @@ export const SYSTEMS: SystemsExercise[] = [
     id: "coffee-line",
     title: "Coffee Shop Line",
     setting: "Three stations",
-    brief: "People move from line, to making, to ready.",
+    brief: "Guess two steps. Line to making to ready.",
     rules: [
       "If Ready is 1, the cup is taken: Ready becomes 0.",
       "Then Making moves to Ready if Ready is empty.",
@@ -36,8 +36,7 @@ export const SYSTEMS: SystemsExercise[] = [
     ],
     predict: ["Line", "Make", "Ready"],
     initial: { Line: 2, Make: 1, Ready: 0 },
-    example:
-      "Start: Line 2, Making 1, Ready 0. After two steps, who is still in line and is a cup sitting at Ready?",
+    example: "Line 2, Making 1, Ready 0. After two steps, who is where?",
   },
   {
     id: "water-tanks",
@@ -56,8 +55,7 @@ export const SYSTEMS: SystemsExercise[] = [
     ],
     predict: ["A", "B", "C"],
     initial: { A: 7, B: 1, C: 3 },
-    example:
-      "Start: A 7, B 1, C 3. After two steps, which tank holds the most water?",
+    example: "Tanks A 7, B 1, C 3. After two steps, which is fullest?",
   },
   {
     id: "traffic-lights",
@@ -76,8 +74,7 @@ export const SYSTEMS: SystemsExercise[] = [
     ],
     predict: ["N", "M", "S"],
     initial: { N: 2, M: 0, S: 1 },
-    example:
-      "Start: North Green (2), Mid Red (0), South Yellow (1). After two steps, which light is green?",
+    example: "North green, Mid red, South yellow. After two steps, which is green?",
   },
   {
     id: "home-loop",
@@ -96,8 +93,7 @@ export const SYSTEMS: SystemsExercise[] = [
     ],
     predict: ["Sun", "Bat", "AC"],
     initial: { Sun: 1, Bat: 2, AC: 0 },
-    example:
-      "Start: Sun on, Battery 2, AC off. After two steps, is the AC on, and what is the battery?",
+    example: "Sun on, Battery 2, AC off. After two steps, is the AC on?",
   },
 ];
 

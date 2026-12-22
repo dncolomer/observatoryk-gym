@@ -35,14 +35,12 @@ export function HomeFloor() {
 
   return (
     <Screen wide>
-      <header className="flex shrink-0 items-center justify-between gap-2 pb-2.5 sm:pb-3">
-        <div className="flex min-w-0 items-baseline gap-2.5">
-          <h1 className="truncate text-lg font-bold tracking-tight text-text sm:text-xl">
-            Thinking Gym
+      <header className="flex shrink-0 items-center justify-between gap-2 pb-2">
+        <div className="min-w-0">
+          <h1 className="truncate text-lg font-bold tracking-tight text-[#f2f7ff] sm:text-xl">
+            Observatory-K Gym
           </h1>
-          <span className="shrink-0 font-mono text-xs font-medium text-accent-light">
-            {ready ? stats.minutes : 0} min this week
-          </span>
+          <p className="text-xs text-muted">{ready ? stats.minutes : 0} min this week</p>
         </div>
         <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
           <MusicToggle compact />
@@ -81,12 +79,12 @@ export function HomeFloor() {
                 lift={id}
                 className="absolute inset-0 h-full w-full transition duration-300 group-hover:scale-[1.03]"
               />
-              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#04080f]/95 via-[#04080f]/45 to-transparent" />
-              <div className="relative mt-auto p-3 sm:p-4">
-                <h2 className="text-base font-bold leading-tight text-text sm:text-xl">
+              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#04080f] via-[#04080f]/50 to-transparent" />
+              <div className="relative mt-auto p-3 sm:p-5">
+                <h2 className="text-lg font-bold leading-tight text-[#f2f7ff] sm:text-xl">
                   {meta.name}
                 </h2>
-                <p className="mt-1 text-[13px] leading-snug text-[#c7daf0] sm:text-sm">
+                <p className="mt-0.5 text-sm font-medium text-accent-light sm:text-base">
                   {meta.blurb}
                 </p>
               </div>
@@ -95,23 +93,23 @@ export function HomeFloor() {
         })}
       </main>
 
-      <nav className="mt-2.5 flex shrink-0 items-center gap-2 sm:hidden">
+      <nav className="mt-2 flex shrink-0 items-center gap-2 sm:hidden">
         <Link
           href={withBasePath("/log")}
-          className="btn-ghost flex min-h-12 flex-1 items-center justify-center rounded-xl text-sm font-medium"
+          className="btn-ghost flex min-h-11 flex-1 items-center justify-center rounded-xl text-sm font-medium"
         >
           Log
         </Link>
         <Link
           href={withBasePath("/settings")}
-          className="btn-ghost flex min-h-12 flex-1 items-center justify-center rounded-xl text-sm font-medium"
+          className="btn-ghost flex min-h-11 flex-1 items-center justify-center rounded-xl text-sm font-medium"
         >
           Settings
         </Link>
         <button
           type="button"
           onClick={() => setOpen(true)}
-          className="btn-primary flex min-h-12 flex-[1.35] items-center justify-center rounded-xl text-sm"
+          className="btn-primary flex min-h-11 flex-[1.35] items-center justify-center rounded-xl text-sm"
         >
           + Log rep
         </button>

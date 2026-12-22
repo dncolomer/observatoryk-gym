@@ -12,12 +12,11 @@ export function formatClock(ms: number) {
 }
 
 export function WorkoutHeader({
-  kicker,
   remainingMs,
   quiet,
   onToggleQuiet,
 }: {
-  kicker: string;
+  kicker?: string;
   remainingMs: number;
   quiet: boolean;
   onToggleQuiet: () => void;
@@ -34,7 +33,7 @@ export function WorkoutHeader({
             ×
           </Link>
         </div>
-        <p className="text-center font-mono text-2xl font-semibold tracking-tight text-text sm:text-3xl">
+        <p className="text-center font-mono text-2xl font-semibold tracking-tight text-[#f2f7ff] sm:text-3xl">
           {formatClock(remainingMs)}
         </p>
         <div className="flex shrink-0 items-center justify-end gap-1.5">
@@ -51,9 +50,6 @@ export function WorkoutHeader({
           </button>
         </div>
       </div>
-      <p className="mt-1 truncate text-center font-mono text-xs text-muted">
-        {kicker}
-      </p>
     </header>
   );
 }
@@ -61,11 +57,10 @@ export function WorkoutHeader({
 export function TranscriptPane({
   value,
   onChange,
-  quiet,
 }: {
   value: string;
   onChange: (v: string) => void;
-  quiet: boolean;
+  quiet?: boolean;
 }) {
   return (
     <div className="shrink-0">
@@ -73,12 +68,8 @@ export function TranscriptPane({
         type="text"
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        aria-label={quiet ? "Type your thoughts" : "Local transcript"}
-        placeholder={
-          quiet
-            ? "Quiet mode: type your notes here..."
-            : "Local transcript appears here..."
-        }
+        aria-label="Type your notes"
+        placeholder="Type a note..."
         className="input-dark h-11 w-full rounded-xl px-3.5 text-sm"
       />
     </div>

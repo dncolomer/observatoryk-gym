@@ -72,7 +72,6 @@ export function SystemsWorkout({
   return (
     <Screen>
       <WorkoutHeader
-        kicker={`Systems Tracing · ${ex.title}`}
         remainingMs={remaining}
         quiet={quiet}
         onToggleQuiet={() => {
@@ -82,25 +81,8 @@ export function SystemsWorkout({
         }}
       />
 
-      {phase === "trace" && (
-        <div className="panel mt-2 shrink-0 rounded-2xl p-3 sm:p-4">
-          <p className="text-base font-semibold leading-snug text-text sm:text-lg">
-            {ex.brief}
-          </p>
-          <ul className="mt-1.5 space-y-1 text-xs leading-snug text-muted sm:text-sm">
-            {ex.rules.map((r) => (
-              <li key={r}>• {r}</li>
-            ))}
-          </ul>
-        </div>
-      )}
-
-      <p className="mt-2 shrink-0 text-center font-mono text-xs uppercase tracking-wider text-accent-light">
-        {phase === "trace"
-          ? "Enter your guess for 2 steps ahead"
-          : phase === "run"
-            ? `Running step ${tick} of 2`
-            : "Done"}
+      <p className="mt-3 shrink-0 text-2xl font-semibold leading-snug text-[#f2f7ff] sm:text-3xl">
+        {phase === "run" && tick === 2 ? "Check your guesses" : ex.brief}
       </p>
 
       {phase === "run" && tick === 2 ? (
@@ -149,18 +131,17 @@ export function SystemsWorkout({
       )}
 
       <div className="mt-2 flex shrink-0 flex-col gap-2">
-        <VoiceOrb
-          bands={voice.bands}
-          level={voice.level}
-          speaking={voice.speaking}
-          status={voice.status}
-          prompt={voice.prompt}
-        />
-        <TranscriptPane
-          value={voice.transcript}
-          onChange={voice.setTranscript}
-          quiet={quiet}
-        />
+        {!quiet && (
+          <VoiceOrb
+            bands={voice.bands}
+            level={voice.level}
+            speaking={voice.speaking}
+            status={voice.status}
+          />
+        )}
+        {quiet && (
+          <TranscriptPane value={voice.transcript} onChange={voice.setTranscript} />
+        )}
         {phase === "trace" ? (
           <button
             type="button"

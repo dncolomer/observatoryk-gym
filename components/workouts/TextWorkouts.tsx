@@ -35,7 +35,6 @@ function finishLabel(started: number) {
 }
 
 function Shell({
-  kicker,
   bound,
   children,
   lift,
@@ -46,7 +45,6 @@ function Shell({
   extraNote,
   deltaLine,
 }: {
-  kicker: string;
   bound: BoundMinutes;
   children: React.ReactNode;
   lift: LiftId;
@@ -72,7 +70,6 @@ function Shell({
   return (
     <Screen>
       <WorkoutHeader
-        kicker={kicker}
         remainingMs={clock.remaining}
         quiet={quiet}
         onToggleQuiet={() => {
@@ -83,18 +80,17 @@ function Shell({
       />
       <div className="mt-2 flex min-h-0 flex-1 flex-col overflow-hidden">{children}</div>
       <div className="mt-2 flex shrink-0 flex-col gap-2">
-        <VoiceOrb
-          bands={voice.bands}
-          level={voice.level}
-          speaking={voice.speaking}
-          status={voice.status}
-          prompt={voice.prompt}
-        />
-        <TranscriptPane
-          value={voice.transcript}
-          onChange={voice.setTranscript}
-          quiet={quiet}
-        />
+        {!quiet && (
+          <VoiceOrb
+            bands={voice.bands}
+            level={voice.level}
+            speaking={voice.speaking}
+            status={voice.status}
+          />
+        )}
+        {quiet && (
+          <TranscriptPane value={voice.transcript} onChange={voice.setTranscript} />
+        )}
         {stage === "work" && (
           <button
             type="button"
@@ -170,7 +166,6 @@ export function DecompositionWorkout({
 
   return (
     <Shell
-      kicker={`Decomposition · ${ex.title}`}
       bound={bound}
       lift="decomposition"
       exerciseId={ex.id}
@@ -179,7 +174,7 @@ export function DecompositionWorkout({
       onCommit={() => setStage("review")}
       extraNote={`Parts: ${parts.join("; ")} | Limits: ${limits.join("; ")} | Risks: ${failures.join("; ")}`}
     >
-      <p className="shrink-0 text-lg font-semibold leading-snug text-text sm:text-[21px]">
+      <p className="shrink-0 text-2xl font-semibold leading-snug text-[#f2f7ff] sm:text-3xl">
         {ex.prompt}
       </p>
       {stage === "work" ? (
@@ -273,31 +268,23 @@ export function RebuildWorkout({
   ex: RebuildExercise;
   bound: BoundMinutes;
 }) {
-  const [slate, setSlate] = useState("");
   const [stage, setStage] = useState<"work" | "review" | "celebrate">("work");
   const [pane, setPane] = useState<"yours" | "ref">("ref");
 
   return (
     <Shell
-      kicker={`First-Principles · ${ex.title}`}
       bound={bound}
       lift="rebuild"
       exerciseId={ex.id}
       title={ex.title}
       stage={stage}
       onCommit={() => setStage("review")}
-      extraNote={slate}
     >
-      <p className="shrink-0 text-lg font-semibold leading-snug text-text sm:text-[21px]">
+      <p className="shrink-0 text-2xl font-semibold leading-snug text-[#f2f7ff] sm:text-3xl">
         {ex.prompt}
       </p>
       {stage === "work" ? (
-        <textarea
-          value={slate}
-          onChange={(e) => setSlate(e.target.value)}
-          placeholder="Optional scratchpad. Explaining it out loud is the main workout."
-          className="input-dark mt-2.5 min-h-0 w-full flex-1 resize-none rounded-2xl p-3.5 text-base leading-relaxed"
-        />
+        <div className="mt-3 min-h-0 flex-1" />
       ) : (
         <>
           <div className="mt-2.5 flex shrink-0 gap-2">
@@ -323,7 +310,7 @@ export function RebuildWorkout({
           <div className="panel mt-2.5 min-h-0 flex-1 overflow-hidden rounded-2xl p-4">
             {pane === "yours" ? (
               <p className="text-[15px] leading-relaxed text-text">
-                {slate || "You talked this one through out loud."}
+                You talked this one through out loud.
               </p>
             ) : (
               <ul className="space-y-2.5 text-[15px] leading-relaxed text-text">
@@ -356,7 +343,6 @@ export function FermiWorkout({
 
   return (
     <Shell
-      kicker={`Fermi Estimation · ${ex.title}`}
       bound={bound}
       lift="fermi"
       exerciseId={ex.id}
@@ -366,7 +352,7 @@ export function FermiWorkout({
       extraNote={`${s1} | ${s2} | ${s3} | ${low} / ${best} / ${high} ${ex.unit}`}
       deltaLine={ex.benchmarkLabel}
     >
-      <p className="shrink-0 text-lg font-semibold leading-snug text-text sm:text-[21px]">
+      <p className="shrink-0 text-2xl font-semibold leading-snug text-[#f2f7ff] sm:text-3xl">
         {ex.quantity}
       </p>
       {stage === "work" ? (

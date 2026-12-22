@@ -12,9 +12,8 @@ export const REBUILDS: RebuildExercise[] = [
     id: "thermostat",
     title: "Room Thermostat",
     setting: "Your house",
-    prompt: "How does a thermostat keep a room warm? Explain it from scratch.",
-    example:
-      "A rep sounds like: It reads the room. If it is colder than the set number, it turns the heat on. When it catches up, it turns the heat off.",
+    prompt: "How does a thermostat keep a room warm?",
+    example: "Too cold: heat on. Warm enough: heat off.",
     reference: [
       "A sensor reads the room temperature against the number you set.",
       "If the room is too cold, it tells the heater or furnace to run.",
@@ -25,9 +24,8 @@ export const REBUILDS: RebuildExercise[] = [
     id: "ice-floats",
     title: "Why Ice Floats",
     setting: "A glass of water",
-    prompt: "Why does ice float on water? Explain it from scratch.",
-    example:
-      "A rep sounds like: Ice takes up more space than the same amount of liquid water, so it is lighter for its size and sits on top.",
+    prompt: "Why does ice float on water?",
+    example: "Ice is lighter for its size than liquid water, so it sits on top.",
     reference: [
       "Same amount of H2O can pack tighter as a liquid than as ice.",
       "Ice is therefore less dense: less mass in the same volume.",
@@ -38,9 +36,8 @@ export const REBUILDS: RebuildExercise[] = [
     id: "bicycle",
     title: "Bicycle Balance",
     setting: "A bike on a street",
-    prompt: "How does a bicycle stay upright? Explain it from scratch.",
-    example:
-      "A rep sounds like: While it moves, tiny steers keep the wheels under you, like stepping under a falling object.",
+    prompt: "How does a bicycle stay upright?",
+    example: "Tiny steers keep the wheels under you as you move.",
     reference: [
       "A moving bike is easier to keep under its mass by small steers.",
       "If it starts to lean, the rider (and geometry) turns slightly that way so the wheels catch it.",
@@ -51,9 +48,8 @@ export const REBUILDS: RebuildExercise[] = [
     id: "anc-headphones",
     title: "Noise-Cancelling Headphones",
     setting: "On a plane",
-    prompt: "How do noise-cancelling headphones work? Explain it from scratch.",
-    example:
-      "A rep sounds like: A mic hears the drone. The headphones play the opposite wiggle so the two waves cancel.",
+    prompt: "How do noise-cancelling headphones work?",
+    example: "A mic hears the drone. The cups play the opposite wave.",
     reference: [
       "A mic on the cup hears the outside drone.",
       "Electronics make a sound wave that is the opposite of that drone.",

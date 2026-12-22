@@ -45,6 +45,7 @@ export function loadSkipIntro(): boolean {
   return window.localStorage.getItem(SKIP_INTRO_KEY) === "1";
 }
 
-export function saveSkipIntro(): void {
-  window.localStorage.setItem(SKIP_INTRO_KEY, "1");
+export function saveSkipIntro(skip = true): void {
+  if (skip) window.localStorage.setItem(SKIP_INTRO_KEY, "1");
+  else window.localStorage.removeItem(SKIP_INTRO_KEY);
 }

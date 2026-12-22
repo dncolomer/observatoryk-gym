@@ -16,11 +16,10 @@ export const FERMIS: FermiExercise[] = [
     id: "city-coffee",
     title: "Coffee in Your City",
     setting: "Today, where you live",
-    quantity: "How many cups of coffee are sold in your city today?",
+    quantity: "Cups of coffee sold in your city today?",
     unit: "cups",
     notes: "Pick a city size you know. Rough is the point.",
-    example:
-      "A rep looks like: people in the city, share who buy coffee, cups per buyer. Then a low, a best, and a high.",
+    example: "People × cups each. Then lock a low, best, and high.",
     benchmarkLog10: 6,
     benchmarkLabel: "A big city is often around 10^6 cups",
     chain: [
@@ -33,11 +32,10 @@ export const FERMIS: FermiExercise[] = [
     id: "music-year",
     title: "Hours of Music a Year",
     setting: "Your ears, one year",
-    quantity: "How many hours of music do you hear in a year?",
+    quantity: "Hours of music you hear in a year?",
     unit: "hours",
     notes: "Include background music, not only playlists you chose.",
-    example:
-      "A rep looks like: hours per day you hear music, times 365. Then a low, a best, and a high.",
+    example: "Hours per day × 365. Then lock a low, best, and high.",
     benchmarkLog10: 3,
     benchmarkLabel: "Many people land near 10^3 hours",
     chain: [
@@ -50,11 +48,10 @@ export const FERMIS: FermiExercise[] = [
     id: "tennis-bus",
     title: "Tennis Balls in a Bus",
     setting: "A school bus",
-    quantity: "How many tennis balls would fill a bus?",
+    quantity: "Tennis balls that would fill a bus?",
     unit: "balls",
     notes: "Packing gaps are fine. Get the order of magnitude.",
-    example:
-      "A rep looks like: bus as a box, ball as a small cube, divide. Then a low, a best, and a high.",
+    example: "Bus volume ÷ ball size. Then lock a low, best, and high.",
     benchmarkLog10: 5,
     benchmarkLabel: "Around 10^5 balls",
     chain: [
@@ -67,11 +64,10 @@ export const FERMIS: FermiExercise[] = [
     id: "lifetime-steps",
     title: "Steps in a Lifetime",
     setting: "Walking, one person",
-    quantity: "How many steps do you walk in a lifetime?",
+    quantity: "Steps you walk in a lifetime?",
     unit: "steps",
     notes: "Use a life you can imagine, not a record athlete.",
-    example:
-      "A rep looks like: steps per day, times days in a life. Then a low, a best, and a high.",
+    example: "Steps per day × days in a life. Then lock a low, best, and high.",
     benchmarkLog10: 8,
     benchmarkLabel: "Around 10^8 steps",
     chain: [
