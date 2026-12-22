@@ -39,7 +39,7 @@ export default function LogPage() {
       <div className="flex shrink-0 items-center justify-between pb-2">
         <Link
           href={withBasePath("/")}
-          className="pill rounded-lg px-3 py-1.5 text-xs font-medium"
+          className="pill rounded-none px-3 py-1.5 text-xs font-medium"
         >
           ← Back
         </Link>
@@ -50,13 +50,13 @@ export default function LogPage() {
       <p className="mt-0.5 shrink-0 text-sm text-muted">This week on this device.</p>
 
       <div className="mt-3 grid shrink-0 grid-cols-2 gap-2.5">
-        <div className="panel rounded-2xl p-3.5">
+        <div className="panel rounded-none p-3.5">
           <div className="font-mono text-3xl font-bold text-accent-ice">
             {ready ? stats.minutes : 0}
           </div>
           <div className="mt-0.5 text-xs text-muted">Unassisted minutes</div>
         </div>
-        <div className="panel rounded-2xl p-3.5">
+        <div className="panel rounded-none p-3.5">
           <div className="font-mono text-3xl font-bold text-text">
             {ready ? stats.count : 0}
           </div>
@@ -72,9 +72,9 @@ export default function LogPage() {
               <span>{LIFT_META[id].name}</span>
               <span className="font-mono">{stats.byLift[id]}m</span>
             </div>
-            <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-surface-2">
+            <div className="mt-1 h-1.5 overflow-hidden rounded-none bg-surface-2">
               <div
-                className="h-full rounded-full bg-accent"
+                className="h-full rounded-none bg-accent"
                 style={{ width: `${(stats.byLift[id] / max) * 100}%` }}
               />
             </div>
@@ -85,7 +85,7 @@ export default function LogPage() {
       <h2 className="mt-3 shrink-0 text-base font-semibold text-text">Recent</h2>
       <div className="mt-1.5 flex min-h-0 flex-1 flex-col">
         {session ? (
-          <div className="panel flex min-h-0 flex-1 flex-col justify-center rounded-2xl px-4 py-3">
+          <div className="panel flex min-h-0 flex-1 flex-col justify-center rounded-none px-4 py-3">
             <div className="flex items-baseline justify-between gap-2">
               <span className="text-lg font-semibold text-text">{session.title}</span>
               <span className="font-mono text-xs text-accent-light">{session.durationMin}m</span>
@@ -98,14 +98,14 @@ export default function LogPage() {
             </div>
           </div>
         ) : (
-          <div className="panel flex flex-1 items-center justify-center rounded-2xl text-sm text-muted">
+          <div className="panel flex flex-1 items-center justify-center rounded-none text-sm text-muted">
             {ready ? "No reps yet. Pick a drill to start." : "Loading..."}
           </div>
         )}
         <div className="mt-2.5 flex shrink-0 items-center justify-between">
           <button
             type="button"
-            className="btn-ghost grid h-11 w-11 place-items-center rounded-xl text-lg disabled:opacity-35"
+            className="btn-ghost grid h-11 w-11 place-items-center rounded-none text-lg disabled:opacity-35"
             disabled={i <= 0}
             onClick={() => setI((n) => Math.max(0, n - 1))}
             aria-label="Previous session"
@@ -117,7 +117,7 @@ export default function LogPage() {
           </span>
           <button
             type="button"
-            className="btn-ghost grid h-11 w-11 place-items-center rounded-xl text-lg disabled:opacity-35"
+            className="btn-ghost grid h-11 w-11 place-items-center rounded-none text-lg disabled:opacity-35"
             disabled={i >= sessions.length - 1}
             onClick={() => setI((n) => Math.min(sessions.length - 1, n + 1))}
             aria-label="Next session"

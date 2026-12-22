@@ -18,7 +18,7 @@ export default function SettingsPage() {
       <div className="flex shrink-0 items-center justify-between pb-2">
         <Link
           href={withBasePath("/")}
-          className="pill rounded-lg px-3 py-1.5 text-xs font-medium"
+          className="pill rounded-none px-3 py-1.5 text-xs font-medium"
         >
           ← Back
         </Link>
@@ -26,7 +26,7 @@ export default function SettingsPage() {
       </div>
 
       <h1 className="shrink-0 text-2xl font-bold text-text sm:text-3xl">Settings</h1>
-      <p className="mt-2 shrink-0 rounded-xl border border-accent/35 bg-accent/10 px-3.5 py-2.5 font-mono text-xs text-accent-ice">
+      <p className="mt-2 shrink-0 rounded-none border border-accent/35 bg-accent/10 px-3.5 py-2.5 font-mono text-xs text-accent-ice">
         Local-only · 0 bytes leave this device
       </p>
       <p className="mt-2 shrink-0 text-sm leading-relaxed text-muted">
@@ -36,7 +36,7 @@ export default function SettingsPage() {
       <div className="mt-4 flex min-h-0 flex-1 flex-col justify-center gap-2.5">
         <button
           type="button"
-          className="btn-ghost min-h-12 w-full rounded-xl px-4 text-left text-base font-medium"
+          className="btn-ghost min-h-12 w-full rounded-none px-4 text-left text-base font-medium"
           onClick={() => {
             const blob = new Blob([exportLogJson()], { type: "application/json" });
             const url = URL.createObjectURL(blob);
@@ -52,7 +52,7 @@ export default function SettingsPage() {
         </button>
         <button
           type="button"
-          className="btn-ghost min-h-12 w-full rounded-xl px-4 text-left text-base font-medium"
+          className="btn-ghost min-h-12 w-full rounded-none px-4 text-left text-base font-medium"
           onClick={() => fileRef.current?.click()}
         >
           Import JSON backup
@@ -75,7 +75,7 @@ export default function SettingsPage() {
         />
         <button
           type="button"
-          className="min-h-12 w-full rounded-xl border border-danger/40 bg-danger/10 px-4 text-left text-base font-medium text-danger"
+          className="min-h-12 w-full rounded-none border border-danger/40 bg-danger/10 px-4 text-left text-base font-medium text-danger"
           onClick={() => {
             if (confirm("Wipe the local log on this device?")) {
               replace(clearLog());

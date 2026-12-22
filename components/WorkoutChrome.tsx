@@ -58,7 +58,7 @@ export function WorkoutShell({
         <div className="flex justify-start">
           <Link
             href={withBasePath("/")}
-            className="btn-ghost grid h-12 w-12 place-items-center rounded-xl text-2xl leading-none"
+            className="btn-ghost grid h-12 w-12 place-items-center rounded-none text-2xl leading-none"
             aria-label="Exit set"
           >
             ×
@@ -71,7 +71,7 @@ export function WorkoutShell({
           <button
             type="button"
             onClick={() => setGuide(true)}
-            className="grid h-12 w-12 place-items-center rounded-xl text-base font-semibold text-accent-ice"
+            className="grid h-12 w-12 place-items-center rounded-none border border-sky-300/25 text-base font-semibold text-accent-ice"
             aria-label="How it works"
           >
             ?
@@ -79,7 +79,7 @@ export function WorkoutShell({
           <button
             type="button"
             onClick={onToggleQuiet}
-            className={`grid h-12 min-w-12 place-items-center rounded-xl px-2.5 text-xs font-semibold ${
+            className={`grid h-12 min-w-12 place-items-center rounded-none px-2.5 text-xs font-semibold ${
               quiet ? "pill" : "pill-on"
             }`}
             aria-pressed={!quiet}
@@ -110,7 +110,7 @@ export function WorkoutShell({
         />
         <button
           type="button"
-          className="btn-primary h-14 w-full rounded-full text-base"
+          className="btn-primary h-14 w-full rounded-none text-base"
           disabled={ctaDisabled}
           onClick={onCta}
         >

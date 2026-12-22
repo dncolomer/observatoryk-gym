@@ -23,7 +23,7 @@ export function MusicToggle({
         const next = await gymAudio.toggleMusic();
         setOn(next);
       }}
-      className={`${on ? "pill-on" : "pill"} rounded-xl font-medium ${
+      className={`${on ? "pill-on" : "pill"} rounded-none font-medium ${
         touch
           ? "grid h-12 min-w-12 place-items-center px-2.5 text-xs"
           : compact

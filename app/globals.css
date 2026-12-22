@@ -70,6 +70,22 @@ body {
   font-family: var(--font-mono-code), ui-monospace, monospace;
 }
 
+button,
+a.btn-primary,
+.btn-primary,
+.btn-ghost,
+.pill,
+.pill-on,
+.panel,
+.panel-elev {
+  border-radius: 0 !important;
+}
+
+.snap-slide {
+  content-visibility: auto;
+  contain-intrinsic-size: 100dvh;
+}
+
 .panel {
   background: var(--surface);
   border: 1px solid var(--line);

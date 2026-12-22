@@ -25,7 +25,7 @@ export function ThumbStepper({
 
   return (
     <div
-      className={`flex min-h-0 flex-1 flex-col overflow-hidden rounded-2xl border ${
+      className={`flex min-h-0 flex-1 flex-col overflow-hidden rounded-none border ${
         match === false
           ? "border-danger bg-danger/10"
           : match === true

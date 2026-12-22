@@ -38,7 +38,7 @@ export function LogSheet({ onClose }: { onClose: () => void }) {
 
         <div className="mt-4 flex min-h-0 flex-1 flex-col justify-center">
           {session ? (
-            <div className="panel rounded-2xl px-4 py-4">
+            <div className="panel rounded-none px-4 py-4">
               <p className="text-lg font-semibold text-text">{session.title}</p>
               <p className="mt-1 text-sm text-muted">
                 {LIFT_META[session.lift].name} · {RPE_LABELS[session.rpe]} · {session.durationMin}m
@@ -52,7 +52,7 @@ export function LogSheet({ onClose }: { onClose: () => void }) {
         <div className="mt-3 flex shrink-0 items-center justify-between">
           <button
             type="button"
-            className="grid h-12 w-12 place-items-center rounded-xl text-lg disabled:opacity-30"
+            className="grid h-12 w-12 place-items-center rounded-none text-lg disabled:opacity-30"
             disabled={i <= 0}
             onClick={() => setI((n) => Math.max(0, n - 1))}
           >
@@ -63,7 +63,7 @@ export function LogSheet({ onClose }: { onClose: () => void }) {
           </span>
           <button
             type="button"
-            className="grid h-12 w-12 place-items-center rounded-xl text-lg disabled:opacity-30"
+            className="grid h-12 w-12 place-items-center rounded-none text-lg disabled:opacity-30"
             disabled={i >= sessions.length - 1}
             onClick={() => setI((n) => Math.min(sessions.length - 1, n + 1))}
           >

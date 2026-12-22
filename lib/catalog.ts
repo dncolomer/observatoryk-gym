@@ -2,7 +2,7 @@ import { DECOMPOSITIONS } from "@/lib/exercises/decomposition";
 import { FERMIS } from "@/lib/exercises/fermi";
 import { REBUILDS } from "@/lib/exercises/rebuild";
 import { SYSTEMS } from "@/lib/exercises/systems";
-import { LIFT_META, type LiftId } from "@/lib/types";
+import type { LiftId } from "@/lib/types";
 
 export const LIFT_ORDER: LiftId[] = [
   "systems",
@@ -18,38 +18,49 @@ export type FeedExercise = {
   example: string;
 };
 
-const HOOKS: Record<string, string> = {
-  "coffee-line": "Predict the coffee queue after two minutes.",
-  "water-tanks": "Predict how the three tanks share water.",
-  "traffic-lights": "Predict the three lights after two minutes.",
-  "home-loop": "Predict sun, battery, and AC after two ticks.",
-  "dinner-30": "Sort what to handle first for a 30-person dinner.",
-  "move-weekend": "Sort a weekend apartment move into first, next, skip.",
-  "morning-routine": "Sort a late weekday morning into first, next, skip.",
-  "weekend-workshop": "Sort a weekend workshop into first, next, skip.",
-  "hotel-checkin": "Rethink a hotel check-in from scratch.",
-  thermostat: "Rethink how a room stays warm, from scratch.",
-  bicycle: "Rethink how a bicycle stays upright.",
-  "anc-headphones": "Rethink noise-cancelling from scratch.",
-  "berlin-pianos": "Estimate how many pianos exist in Berlin.",
-  "madrid-coffee": "Estimate cups of coffee sold in Madrid today.",
-  "city-haircuts": "Estimate haircuts in your city this week.",
-  "tennis-bus": "Estimate tennis balls that would fill a bus.",
-};
+export type FeedItem = FeedExercise & { lift: LiftId };
+
+function catalogRaw(lift: LiftId) {
+  return lift === "systems"
+    ? SYSTEMS
+    : lift === "decomposition"
+      ? DECOMPOSITIONS
+      : lift === "rebuild"
+        ? REBUILDS
+        : FERMIS;
+}
 
 export function catalogFor(lift: LiftId): FeedExercise[] {
-  const raw =
-    lift === "systems"
-      ? SYSTEMS
-      : lift === "decomposition"
-        ? DECOMPOSITIONS
-        : lift === "rebuild"
-          ? REBUILDS
-          : FERMIS;
-  return raw.map((ex) => ({
+  return catalogRaw(lift).map((ex) => ({
     id: ex.id,
     title: ex.title,
-    hook: HOOKS[ex.id] ?? LIFT_META[lift].blurb,
+    hook: ex.hook,
     example: ex.example,
   }));
 }
+
+export function interleavedFeed(): FeedItem[] {
+  const buckets = LIFT_ORDER.map((lift) =>
+    catalogFor(lift).map((ex) => ({ ...ex, lift })),
+  );
+  const out: FeedItem[] = [];
+  const max = Math.max(...buckets.map((b) => b.length));
+  for (let i = 0; i < max; i++) {
+    for (const bucket of buckets) {
+      if (bucket[i]) out.push(bucket[i]);
+    }
+  }
+  return out;
+}
+
+export function shuffleFeed(items: FeedItem[]): FeedItem[] {
+  const a = [...items];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+export const FEED_COUNT =
+  SYSTEMS.length + DECOMPOSITIONS.length + REBUILDS.length + FERMIS.length;

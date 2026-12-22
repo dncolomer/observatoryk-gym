@@ -15,7 +15,7 @@ export function GuideSheet({
   return (
     <div className="absolute inset-0 z-40 flex flex-col justify-end bg-[#04080f]/70">
       <button type="button" className="flex-1" aria-label="Dismiss guide" onClick={onClose} />
-      <div className="shrink-0 rounded-t-3xl border-t border-[rgba(124,200,255,0.28)] bg-[#070e18] px-5 pb-[max(1rem,env(safe-area-inset-bottom))] pt-4">
+      <div className="shrink-0 rounded-none border-t border-[rgba(124,200,255,0.28)] bg-[#070e18] px-5 pb-[max(1rem,env(safe-area-inset-bottom))] pt-4">
         <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-accent-light">
           {meta.name}
         </p>
@@ -23,7 +23,7 @@ export function GuideSheet({
         <p className="mt-2 text-[16px] leading-snug text-[#c7daf0]">{example}</p>
         <button
           type="button"
-          className="btn-primary mt-4 h-14 w-full rounded-full text-base"
+          className="btn-primary mt-4 h-14 w-full rounded-none text-base"
           onClick={onClose}
         >
           Got it

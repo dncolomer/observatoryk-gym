@@ -160,7 +160,7 @@ export function DecompositionWorkout({
                 </button>
               </div>
               <div className="flex min-h-0 w-full flex-1 items-stretch">
-                <div className="flex w-full flex-1 items-center justify-center rounded-3xl border border-[rgba(124,200,255,0.32)] bg-surface px-4 text-center shadow-[0_12px_40px_rgba(0,0,0,0.35)]">
+                <div className="flex w-full flex-1 items-center justify-center rounded-none border border-[rgba(124,200,255,0.32)] bg-surface px-4 text-center shadow-[0_12px_40px_rgba(0,0,0,0.35)]">
                   <p className="text-[22px] font-semibold leading-snug text-[#f2f7ff]">
                     {card.label}
                   </p>
@@ -172,7 +172,7 @@ export function DecompositionWorkout({
               {BUCKETS.map((b) => (
                 <div
                   key={b.id}
-                  className="flex min-h-0 flex-col overflow-hidden rounded-2xl border border-[rgba(124,200,255,0.2)] bg-surface p-2"
+                  className="flex min-h-0 flex-col overflow-hidden rounded-none border border-[rgba(124,200,255,0.2)] bg-surface p-2"
                 >
                   <p className="text-[11px] font-semibold uppercase tracking-wider text-accent-light">
                     {b.label}
@@ -198,7 +198,7 @@ export function DecompositionWorkout({
                 type="button"
                 disabled={!card}
                 onClick={() => card && place(card.id, b.id)}
-                className="pill-on flex min-h-12 flex-col items-center justify-center rounded-2xl text-sm font-semibold disabled:opacity-40"
+                className="pill-on flex min-h-12 flex-col items-center justify-center rounded-none text-sm font-semibold disabled:opacity-40"
               >
                 {b.label}
                 <span className="text-[11px] font-medium text-accent-ice">{counts[b.id]}</span>
@@ -254,7 +254,7 @@ export function RebuildWorkout({
         kicker={`First-Principles · ${ex.title}`}
         prompt={ex.prompt}
         cta="Lock rebuild"
-        ctaDisabled={kept.length !== 3}
+        ctaDisabled={stripped.length !== 4 || kept.length !== 3}
         onCta={() => {
           clock.voice.stopAndFinalize();
           setDone(true);
@@ -262,7 +262,7 @@ export function RebuildWorkout({
         voice={clock.voice}
       >
         <div className="flex min-h-0 flex-1 flex-col gap-2">
-          <div className="flex min-h-0 flex-[1.1] flex-col overflow-hidden rounded-2xl border border-[rgba(124,200,255,0.2)] bg-surface p-2.5">
+          <div className="flex min-h-0 flex-[1.1] flex-col overflow-hidden rounded-none border border-[rgba(124,200,255,0.2)] bg-surface p-2.5">
             <p className="shrink-0 text-[11px] font-semibold uppercase tracking-wider text-accent-light">
               Strip habits
             </p>
@@ -276,7 +276,7 @@ export function RebuildWorkout({
                     onClick={() =>
                       setStripped((s) => (off ? s.filter((x) => x !== h) : [...s, h]))
                     }
-                    className={`min-h-12 flex-1 basis-[46%] rounded-2xl px-3 text-left text-sm font-medium ${
+                    className={`min-h-12 flex-1 basis-[46%] rounded-none px-3 text-left text-sm font-medium ${
                       off
                         ? "bg-bg-elev text-muted line-through opacity-55"
                         : "pill-on"
@@ -288,7 +288,7 @@ export function RebuildWorkout({
               })}
             </div>
           </div>
-          <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-2xl border border-[rgba(124,200,255,0.2)] bg-surface p-2.5">
+          <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-none border border-[rgba(124,200,255,0.2)] bg-surface p-2.5">
             <p className="shrink-0 text-[11px] font-semibold uppercase tracking-wider text-accent-light">
               Keep 3 essentials · {kept.length}/3
             </p>
@@ -300,7 +300,7 @@ export function RebuildWorkout({
                     key={h}
                     type="button"
                     onClick={() => toggleKeep(h)}
-                    className={`min-h-12 flex-1 basis-[46%] rounded-2xl px-3 text-left text-sm font-semibold ${
+                    className={`min-h-12 flex-1 basis-[46%] rounded-none px-3 text-left text-sm font-semibold ${
                       on ? "btn-primary" : "pill"
                     }`}
                   >
@@ -369,7 +369,7 @@ export function FermiWorkout({
             {formatGuess(n)}
           </p>
           <p className="mt-2 text-sm text-muted">
-            {ex.unit} · 100 to 10M
+            {ex.unit} · 10² to 10⁹
           </p>
           {locked && (
             <p className="mt-2 text-sm font-medium text-accent-ice">{ex.benchmarkLabel}</p>
@@ -397,7 +397,7 @@ export function FermiWorkout({
                 type="button"
                 disabled={locked}
                 onClick={() => nudge(d)}
-                className="pill-on min-h-12 rounded-2xl text-base font-semibold disabled:opacity-40"
+                className="pill-on min-h-12 rounded-none text-base font-semibold disabled:opacity-40"
               >
                 {label}
               </button>

@@ -7,81 +7,176 @@ export type SimNode = {
   max?: number;
 };
 
+export type SystemsKind = "pipeline" | "balance" | "cycle" | "charge";
+
 export type SystemsExercise = {
   id: string;
   title: string;
   setting: string;
   prompt: string;
   example: string;
+  hook: string;
+  kind: SystemsKind;
   nodes: SimNode[];
   predict: string[];
   initial: SimState;
 };
 
-export const SYSTEMS: SystemsExercise[] = [
-  {
-    id: "coffee-line",
-    title: "Coffee Shop Queue",
-    setting: "Three stations",
-    prompt:
-      "Coffee shop: one person moves right each minute. Predict each spot in 2 minutes.",
-    example: "Now: Line 2, Making 1, Ready 0. Thumb each number for 2 minutes later.",
-    nodes: [
-      { id: "Line", label: "Line", min: 0, max: 8 },
-      { id: "Make", label: "Making", min: 0, max: 2 },
-      { id: "Ready", label: "Ready", min: 0, max: 2 },
-    ],
-    predict: ["Line", "Make", "Ready"],
-    initial: { Line: 2, Make: 1, Ready: 0 },
-  },
-  {
-    id: "water-tanks",
-    title: "Three Water Tanks",
-    setting: "Connected pipes",
-    prompt:
-      "Three tanks share water. If neighbors differ by 2 or more, 1 unit slides. Predict after 2 ticks.",
-    example: "Now: A 7, B 1, C 3. Thumb each tank for two ticks later.",
-    nodes: [
-      { id: "A", label: "Tank A", min: 0, max: 12 },
-      { id: "B", label: "Tank B", min: 0, max: 12 },
-      { id: "C", label: "Tank C", min: 0, max: 12 },
-    ],
-    predict: ["A", "B", "C"],
-    initial: { A: 7, B: 1, C: 3 },
-  },
-  {
-    id: "traffic-lights",
-    title: "Three Traffic Lights",
-    setting: "A short street",
-    prompt:
-      "Each light steps Red, then Yellow, then Green. Predict all three after 2 minutes.",
-    example: "Now: North 2 (green), Mid 0 (red), South 1 (yellow).",
-    nodes: [
-      { id: "N", label: "North", min: 0, max: 2 },
-      { id: "M", label: "Mid", min: 0, max: 2 },
-      { id: "S", label: "South", min: 0, max: 2 },
-    ],
-    predict: ["N", "M", "S"],
-    initial: { N: 2, M: 0, S: 1 },
-  },
-  {
-    id: "home-loop",
-    title: "Home Power Loop",
-    setting: "Sun, battery, AC",
-    prompt:
-      "Sun charges the battery, then AC drinks 2 if it can. Predict the loop after 2 ticks.",
-    example: "Now: Sun on, Battery 2, AC off. Thumb each value two ticks later.",
-    nodes: [
-      { id: "Sun", label: "Sun", min: 0, max: 1 },
-      { id: "Bat", label: "Battery", min: 0, max: 5 },
-      { id: "AC", label: "AC", min: 0, max: 1 },
-    ],
-    predict: ["Sun", "Bat", "AC"],
-    initial: { Sun: 1, Bat: 2, AC: 0 },
-  },
+const PIPE = (
+  a: string,
+  b: string,
+  c: string,
+): SimNode[] => [
+  { id: "Line", label: a, min: 0, max: 8 },
+  { id: "Make", label: b, min: 0, max: 2 },
+  { id: "Ready", label: c, min: 0, max: 2 },
 ];
 
-function tickCoffee(s: SimState): SimState {
+function pipe(
+  id: string,
+  title: string,
+  setting: string,
+  prompt: string,
+  hook: string,
+  labels: [string, string, string],
+  initial: [number, number, number],
+): SystemsExercise {
+  const nodes = PIPE(...labels);
+  return {
+    id,
+    title,
+    setting,
+    prompt,
+    example: `Now: ${labels[0]} ${initial[0]}, ${labels[1]} ${initial[1]}, ${labels[2]} ${initial[2]}. Predict two steps.`,
+    hook,
+    kind: "pipeline",
+    nodes,
+    predict: ["Line", "Make", "Ready"],
+    initial: { Line: initial[0], Make: initial[1], Ready: initial[2] },
+  };
+}
+
+export const SYSTEMS: SystemsExercise[] = [
+  pipe(
+    "coffee-line",
+    "Coffee Shop Queue",
+    "Three stations",
+    "Coffee shop: one person moves right each minute. Predict each spot in 2 minutes.",
+    "Predict the coffee queue after two minutes.",
+    ["Line", "Making", "Ready"],
+    [2, 1, 0],
+  ),
+  pipe(
+    "airport-security",
+    "Airport Security",
+    "ID, scan, bags",
+    "Security lane: one traveler moves right each minute. Predict Wait, Scan, and Bags in 2 minutes.",
+    "Predict the airport security lane after two minutes.",
+    ["Wait", "Scan", "Bags"],
+    [3, 1, 0],
+  ),
+  pipe(
+    "er-triage",
+    "ER Triage Rooms",
+    "A busy night",
+    "ER: one patient moves right each minute. Predict Waiting, Triage, and Room in 2 minutes.",
+    "Predict ER triage after two minutes.",
+    ["Waiting", "Triage", "Room"],
+    [4, 1, 1],
+  ),
+  pipe(
+    "toll-merge",
+    "Highway Toll Merge",
+    "One booth open",
+    "Toll lane: one car moves right each minute. Predict Queue, Booth, and Gone in 2 minutes.",
+    "Predict the toll merge after two minutes.",
+    ["Queue", "Booth", "Gone"],
+    [3, 1, 0],
+  ),
+  pipe(
+    "bakery-oven",
+    "Bakery Oven Pipeline",
+    "Morning bake",
+    "Bakery: one tray moves right each minute. Predict Dough, Oven, and Cool in 2 minutes.",
+    "Predict the bakery line after two minutes.",
+    ["Dough", "Oven", "Cool"],
+    [2, 1, 0],
+  ),
+  pipe(
+    "library-returns",
+    "Library Book Returns",
+    "Desk and cart",
+    "Returns: one stack moves right each minute. Predict Bin, Scan, and Shelf in 2 minutes.",
+    "Predict library returns after two minutes.",
+    ["Bin", "Scan", "Shelf"],
+    [3, 1, 0],
+  ),
+  pipe(
+    "kitchen-pass",
+    "Restaurant Kitchen Pass",
+    "Dinner rush",
+    "Kitchen: one plate moves right each minute. Predict Prep, Pass, and Table in 2 minutes.",
+    "Predict the kitchen pass after two minutes.",
+    ["Prep", "Pass", "Table"],
+    [2, 1, 1],
+  ),
+  pipe(
+    "bikeshare-rack",
+    "Bike-Share Rack",
+    "End of commute",
+    "Rack flow: one bike moves right each minute. Predict Street, Dock, and Gone in 2 minutes.",
+    "Predict the bike-share rack after two minutes.",
+    ["Street", "Dock", "Gone"],
+    [3, 1, 0],
+  ),
+  pipe(
+    "parcel-hub",
+    "Parcel Sorting Hub",
+    "Night shift",
+    "Hub: one parcel moves right each minute. Predict In, Sort, and Out in 2 minutes.",
+    "Predict the parcel hub after two minutes.",
+    ["In", "Sort", "Out"],
+    [4, 1, 0],
+  ),
+  pipe(
+    "car-wash",
+    "Car Wash Bays",
+    "Saturday morning",
+    "Wash: one car moves right each minute. Predict Line, Wash, and Dry in 2 minutes.",
+    "Predict the car wash after two minutes.",
+    ["Line", "Wash", "Dry"],
+    [2, 1, 0],
+  ),
+  pipe(
+    "concessions",
+    "Movie Concessions",
+    "Previews starting",
+    "Counter: one order moves right each minute. Predict Queue, Pour, and Pickup in 2 minutes.",
+    "Predict concessions after two minutes.",
+    ["Queue", "Pour", "Pickup"],
+    [3, 1, 1],
+  ),
+  pipe(
+    "ferry-ramp",
+    "Ferry Boarding Ramp",
+    "Last call",
+    "Ramp: one car moves right each minute. Predict Lot, Ramp, and Deck in 2 minutes.",
+    "Predict ferry boarding after two minutes.",
+    ["Lot", "Ramp", "Deck"],
+    [3, 1, 0],
+  ),
+  pipe(
+    "print-shop",
+    "Print Shop Stages",
+    "Rush job",
+    "Print shop: one job moves right each minute. Predict File, Press, and Bind in 2 minutes.",
+    "Predict the print shop after two minutes.",
+    ["File", "Press", "Bind"],
+    [2, 1, 0],
+  ),
+];
+
+function tickPipeline(s: SimState): SimState {
   let { Line, Make, Ready } = s;
   if (Ready === 1) Ready = 0;
   if (Make === 1 && Ready === 0) {
@@ -95,72 +190,15 @@ function tickCoffee(s: SimState): SimState {
   return { Line, Make, Ready };
 }
 
-function tickHeat(s: SimState): SimState {
-  const { A, B, C } = s;
-  let nA = A;
-  let nB = B;
-  let nC = C;
-  if (Math.abs(A - B) >= 2) {
-    if (A > B) {
-      nA -= 1;
-      nB += 1;
-    } else {
-      nA += 1;
-      nB -= 1;
-    }
-  }
-  if (Math.abs(B - C) >= 2) {
-    if (B > C) {
-      nB -= 1;
-      nC += 1;
-    } else {
-      nB += 1;
-      nC -= 1;
-    }
-  }
-  return { A: nA, B: nB, C: nC };
-}
-
-function tickLights(s: SimState): SimState {
-  return {
-    N: (s.N + 1) % 3,
-    M: (s.M + 1) % 3,
-    S: (s.S + 1) % 3,
-  };
-}
-
-function tickHome(s: SimState): SimState {
-  let { Sun, Bat, AC } = s;
-  if (Sun === 1) Bat = Math.min(5, Bat + 1);
-  if (Bat >= 2) {
-    AC = 1;
-    Bat -= 2;
-  } else {
-    AC = 0;
-  }
-  Sun = 1 - Sun;
-  return { Sun, Bat, AC };
-}
-
-export function tickSystems(id: string, state: SimState): SimState {
-  switch (id) {
-    case "coffee-line":
-      return tickCoffee(state);
-    case "water-tanks":
-      return tickHeat(state);
-    case "traffic-lights":
-      return tickLights(state);
-    case "home-loop":
-      return tickHome(state);
-    default:
-      return state;
-  }
+export function tickSystems(_id: string, state: SimState, kind: SystemsKind = "pipeline"): SimState {
+  if (kind === "pipeline") return tickPipeline(state);
+  return state;
 }
 
 export function simulateToT2(ex: SystemsExercise): SimState[] {
   const t0 = { ...ex.initial };
-  const t1 = tickSystems(ex.id, t0);
-  const t2 = tickSystems(ex.id, t1);
+  const t1 = tickSystems(ex.id, t0, ex.kind);
+  const t2 = tickSystems(ex.id, t1, ex.kind);
   return [t0, t1, t2];
 }
 

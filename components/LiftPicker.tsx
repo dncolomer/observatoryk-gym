@@ -49,7 +49,7 @@ export function LiftPicker({ lift }: { lift: LiftId }) {
       <div className="flex shrink-0 items-center justify-between gap-2 pb-2">
         <Link
           href={withBasePath("/")}
-          className="pill rounded-lg px-3 py-1.5 text-xs font-medium"
+          className="pill rounded-none px-3 py-1.5 text-xs font-medium"
         >
           ← Back
         </Link>
@@ -66,7 +66,7 @@ export function LiftPicker({ lift }: { lift: LiftId }) {
         <p className="mt-0.5 text-sm text-muted sm:text-base">{meta.blurb}</p>
       </div>
 
-      <div className="relative mt-3 flex min-h-0 flex-1 flex-col overflow-hidden rounded-2xl border border-[rgba(124,200,255,0.22)] bg-surface">
+      <div className="relative mt-3 flex min-h-0 flex-1 flex-col overflow-hidden rounded-none border border-[rgba(124,200,255,0.22)] bg-surface">
         <LiftArt lift={lift} className="absolute inset-0 h-full w-full" />
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#04080f]/95 via-[#04080f]/45 to-transparent" />
         <div className="relative mt-auto p-4 sm:p-6">
@@ -80,7 +80,7 @@ export function LiftPicker({ lift }: { lift: LiftId }) {
       <div className="mt-3 flex shrink-0 items-center gap-2.5">
         <button
           type="button"
-          className="btn-ghost grid h-12 w-12 shrink-0 place-items-center rounded-xl text-xl disabled:opacity-35"
+          className="btn-ghost grid h-12 w-12 shrink-0 place-items-center rounded-none text-xl disabled:opacity-35"
           aria-label="Previous"
           disabled={i === 0}
           onClick={() => setI((n) => Math.max(0, n - 1))}
@@ -89,13 +89,13 @@ export function LiftPicker({ lift }: { lift: LiftId }) {
         </button>
         <Link
           href={withBasePath(`/lift/${lift}/${item.id}`)}
-          className="btn-primary flex min-h-12 flex-1 items-center justify-center rounded-xl text-base"
+          className="btn-primary flex min-h-12 flex-1 items-center justify-center rounded-none text-base"
         >
           Open drill
         </Link>
         <button
           type="button"
-          className="btn-ghost grid h-12 w-12 shrink-0 place-items-center rounded-xl text-xl disabled:opacity-35"
+          className="btn-ghost grid h-12 w-12 shrink-0 place-items-center rounded-none text-xl disabled:opacity-35"
           aria-label="Next"
           disabled={i === items.length - 1}
           onClick={() => setI((n) => Math.min(items.length - 1, n + 1))}

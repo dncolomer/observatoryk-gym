@@ -1,4 +1,5 @@
-import type { LogStore, SessionRecord } from "./types";
+import { LIFT_ORDER } from "./catalog";
+import type { LiftId, LogStore, SessionRecord } from "./types";
 
 const KEY = "ok-gym-log-v1";
 
@@ -68,4 +69,74 @@ export function weekStats(sessions: SessionRecord[], now: Date) {
   } as Record<SessionRecord["lift"], number>;
   for (const s of week) byLift[s.lift] += s.durationMin;
   return { minutes, count: week.length, byLift, week };
+}
+
+function localDay(iso: string): string {
+  const d = new Date(iso);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+
+function todayKey(now = new Date()): string {
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+}
+
+function shiftDay(key: string, delta: number): string {
+  const [y, m, d] = key.split("-").map(Number);
+  const dt = new Date(y, m - 1, d + delta);
+  return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")}`;
+}
+
+export type LiftBreakdown = {
+  lift: LiftId;
+  sets: number;
+  minutes: number;
+  share: number;
+};
+
+export type ThinkingStats = {
+  totalSets: number;
+  totalMinutes: number;
+  streak: number;
+  activeDays: number;
+  byLift: LiftBreakdown[];
+  recent: SessionRecord[];
+};
+
+export function thinkingStats(sessions: SessionRecord[], now = new Date()): ThinkingStats {
+  const totalSets = sessions.length;
+  const totalMinutes = sessions.reduce((acc, s) => acc + s.durationMin, 0);
+  const counts: Record<LiftId, { sets: number; minutes: number }> = {
+    systems: { sets: 0, minutes: 0 },
+    decomposition: { sets: 0, minutes: 0 },
+    rebuild: { sets: 0, minutes: 0 },
+    fermi: { sets: 0, minutes: 0 },
+  };
+  for (const s of sessions) {
+    counts[s.lift].sets += 1;
+    counts[s.lift].minutes += s.durationMin;
+  }
+  const byLift: LiftBreakdown[] = LIFT_ORDER.map((lift) => ({
+    lift,
+    sets: counts[lift].sets,
+    minutes: counts[lift].minutes,
+    share: totalSets === 0 ? 0 : Math.round((counts[lift].sets / totalSets) * 100),
+  }));
+
+  const days = new Set(sessions.map((s) => localDay(s.at)));
+  let streak = 0;
+  let cursor = todayKey(now);
+  if (!days.has(cursor)) cursor = shiftDay(cursor, -1);
+  while (days.has(cursor)) {
+    streak += 1;
+    cursor = shiftDay(cursor, -1);
+  }
+
+  return {
+    totalSets,
+    totalMinutes,
+    streak,
+    activeDays: days.size,
+    byLift,
+    recent: sessions.slice(0, 3),
+  };
 }

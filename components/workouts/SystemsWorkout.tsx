@@ -74,7 +74,7 @@ export function SystemsWorkout({
         voice={clock.voice}
       >
         <div className="flex min-h-0 flex-1 flex-col gap-2">
-          <div className="flex shrink-0 items-center justify-between gap-1 rounded-2xl border border-[rgba(124,200,255,0.22)] bg-bg-elev px-2 py-2">
+          <div className="flex shrink-0 items-center justify-between gap-1 rounded-none border border-sky-300/25 bg-bg-elev px-2 py-2">
             {ex.nodes.map((node, i) => (
               <div key={node.id} className="flex min-w-0 flex-1 items-center">
                 <div className="flex min-w-0 flex-1 flex-col items-center">

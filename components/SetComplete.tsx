@@ -45,7 +45,7 @@ export function SetComplete({
               key={s.rpe}
               type="button"
               onClick={() => onRpe(s.rpe)}
-              className={`min-h-14 rounded-xl text-base font-semibold ${
+              className={`min-h-14 rounded-none text-base font-semibold ${
                 s.rpe >= 4 ? "btn-primary" : "btn-ghost"
               }`}
             >

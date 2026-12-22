@@ -63,7 +63,7 @@ export function PhoneGate({ children }: { children: React.ReactNode }) {
             Thumb gestures and thinking out loud. Scan to open on mobile.
           </p>
           <div
-            className="mt-8 h-[240px] w-[240px] overflow-hidden rounded-2xl border border-[rgba(124,200,255,0.28)] bg-[#04080f] p-2"
+            className="mt-8 h-[240px] w-[240px] overflow-hidden rounded-none border border-[#5aaeff]/40 bg-[#04080f] p-2"
             dangerouslySetInnerHTML={{ __html: svg }}
             aria-label="QR code to open this page on your phone"
           />

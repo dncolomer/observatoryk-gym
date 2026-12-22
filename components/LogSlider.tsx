@@ -3,7 +3,7 @@
 import { useRef } from "react";
 
 const LOG_MIN = 2;
-const LOG_MAX = 7;
+const LOG_MAX = 9;
 
 export function formatGuess(n: number): string {
   if (n >= 1_000_000) {
@@ -56,29 +56,29 @@ export function LogSlider({
           setFromX(e.clientX);
         }}
       >
-        <div className="absolute inset-x-1 top-1/2 h-2 -translate-y-1/2 rounded-full bg-surface-2" />
+        <div className="absolute inset-x-1 top-1/2 h-2 -translate-y-1/2 rounded-none bg-surface-2" />
         <div
-          className="absolute left-1 top-1/2 h-2 -translate-y-1/2 rounded-full bg-accent/70"
+          className="absolute left-1 top-1/2 h-2 -translate-y-1/2 rounded-none bg-accent/70"
           style={{ width: `calc(${pct}% - 8px)` }}
         />
         {markerPct !== null && (
           <div
-            className="absolute top-1/2 h-5 w-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-accent-ice"
+            className="absolute top-1/2 h-5 w-1.5 -translate-x-1/2 -translate-y-1/2 rounded-none bg-accent-ice"
             style={{ left: `${markerPct}%` }}
             aria-hidden
           />
         )}
         <div
-          className="absolute top-1/2 h-11 w-11 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-accent-ice bg-accent shadow-[0_0_18px_rgba(77,166,255,0.55)]"
+          className="absolute top-1/2 h-11 w-11 -translate-x-1/2 -translate-y-1/2 rounded-none border-2 border-accent-ice bg-accent shadow-[0_0_18px_rgba(77,166,255,0.55)]"
           style={{ left: `${pct}%` }}
         />
       </div>
       <div className="mt-1 flex justify-between px-1 font-mono text-[10px] text-muted">
         <span>10²</span>
-        <span>10³</span>
         <span>10⁴</span>
-        <span>10⁵</span>
         <span>10⁶</span>
+        <span>10⁸</span>
+        <span>10⁹</span>
       </div>
     </div>
   );

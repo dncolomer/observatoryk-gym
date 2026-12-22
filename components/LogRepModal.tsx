@@ -43,13 +43,13 @@ export function LogRepModal({
         aria-label="Dismiss"
         onClick={onClose}
       />
-      <div className="panel-elev relative z-10 flex max-h-[min(100dvh-1.5rem,38rem)] w-full max-w-md flex-col overflow-hidden rounded-2xl p-4">
+      <div className="panel-elev relative z-10 flex max-h-[min(100dvh-1.5rem,38rem)] w-full max-w-md flex-col overflow-hidden rounded-none p-4">
         <div className="flex shrink-0 items-center justify-between gap-3">
           <h2 className="text-lg font-bold text-text">Log a real-world rep</h2>
           <button
             type="button"
             onClick={onClose}
-            className="btn-ghost grid h-9 w-9 shrink-0 place-items-center rounded-xl text-lg"
+            className="btn-ghost grid h-9 w-9 shrink-0 place-items-center rounded-none text-lg"
             aria-label="Close"
           >
             ×
@@ -64,7 +64,7 @@ export function LogRepModal({
               key={id}
               type="button"
               onClick={() => setLift(id)}
-              className={`min-h-10 rounded-xl px-3 py-1.5 text-left text-xs font-medium ${
+              className={`min-h-10 rounded-none px-3 py-1.5 text-left text-xs font-medium ${
                 lift === id ? "pill-on" : "pill"
               }`}
             >
@@ -76,7 +76,7 @@ export function LogRepModal({
           value={title}
           onChange={(e) => setTitle(e.target.value)}
           placeholder="What did you work through?"
-          className="input-dark mt-2.5 min-h-11 w-full min-w-0 shrink-0 rounded-xl px-3 text-sm"
+          className="input-dark mt-2.5 min-h-11 w-full min-w-0 shrink-0 rounded-none px-3 text-sm"
         />
         <label className="mt-2.5 shrink-0 text-xs font-medium text-muted">
           Minutes
@@ -86,7 +86,7 @@ export function LogRepModal({
             max={240}
             value={minutes}
             onChange={(e) => setMinutes(Number(e.target.value) || 1)}
-            className="input-dark mt-1 min-h-10 w-full min-w-0 rounded-xl px-3 text-sm text-text"
+            className="input-dark mt-1 min-h-10 w-full min-w-0 rounded-none px-3 text-sm text-text"
           />
         </label>
         <div className="mt-2.5 grid shrink-0 grid-cols-5 gap-1.5">
@@ -95,7 +95,7 @@ export function LogRepModal({
               key={n}
               type="button"
               onClick={() => setRpe(n)}
-              className={`min-h-10 rounded-xl text-xs font-medium ${
+              className={`min-h-10 rounded-none text-xs font-medium ${
                 rpe === n ? "pill-on" : "pill"
               }`}
             >
@@ -108,11 +108,11 @@ export function LogRepModal({
           onChange={(e) => setNote(e.target.value)}
           rows={2}
           placeholder="Optional note..."
-          className="input-dark mt-2.5 h-14 w-full min-w-0 shrink-0 resize-none rounded-xl px-3 py-2 text-sm"
+          className="input-dark mt-2.5 h-14 w-full min-w-0 shrink-0 resize-none rounded-none px-3 py-2 text-sm"
         />
         <button
           type="button"
-          className="btn-primary mt-3 min-h-12 w-full shrink-0 rounded-xl text-base"
+          className="btn-primary mt-3 min-h-12 w-full shrink-0 rounded-none text-base"
           onClick={() => {
             onSave({
               lift,
