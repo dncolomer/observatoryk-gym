@@ -24,22 +24,26 @@ export function WorkoutHeader({
 }) {
   return (
     <header className="shrink-0">
-      <div className="flex items-center justify-between gap-2">
-        <Link
-          href={withBasePath("/")}
-          className="chip grid h-9 w-9 shrink-0 place-items-center text-lg"
-          aria-label="Exit set"
-        >
-          ×
-        </Link>
-        <p className="font-display text-4xl leading-none text-char">{formatClock(remainingMs)}</p>
-        <div className="flex shrink-0 items-center gap-1">
+      <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2">
+        <div className="flex justify-start">
+          <Link
+            href={withBasePath("/")}
+            className="btn-ghost grid h-10 w-10 shrink-0 place-items-center rounded-xl text-xl leading-none"
+            aria-label="Exit set"
+          >
+            ×
+          </Link>
+        </div>
+        <p className="text-center font-mono text-2xl font-semibold tracking-tight text-text sm:text-3xl">
+          {formatClock(remainingMs)}
+        </p>
+        <div className="flex shrink-0 items-center justify-end gap-1.5">
           <MusicToggle compact />
           <button
             type="button"
             onClick={onToggleQuiet}
-            className={`whitespace-nowrap px-2 py-1 font-mono text-[10px] uppercase tracking-wider ${
-              quiet ? "chip" : "chip-on"
+            className={`whitespace-nowrap rounded-lg px-2.5 py-1.5 text-xs font-medium ${
+              quiet ? "pill" : "pill-on"
             }`}
             aria-pressed={!quiet}
           >
@@ -47,7 +51,7 @@ export function WorkoutHeader({
           </button>
         </div>
       </div>
-      <p className="mt-1 truncate text-center font-mono text-[10px] uppercase tracking-[0.14em] text-muted">
+      <p className="mt-1 truncate text-center font-mono text-xs text-muted">
         {kicker}
       </p>
     </header>
@@ -65,17 +69,17 @@ export function TranscriptPane({
 }) {
   return (
     <div className="shrink-0">
-      <label className="font-mono text-[9px] uppercase tracking-[0.16em] text-muted">
-        {quiet ? "Type the chain" : "Spoken stream (local)"}
-      </label>
-      <textarea
+      <input
+        type="text"
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        rows={2}
+        aria-label={quiet ? "Type your thoughts" : "Local transcript"}
         placeholder={
-          quiet ? "Quiet mode. Type here." : "Talk it through. Words land here."
+          quiet
+            ? "Quiet mode: type your notes here..."
+            : "Local transcript appears here..."
         }
-        className="input-ink mt-0.5 h-12 w-full resize-none px-2 py-1 text-sm"
+        className="input-dark h-11 w-full rounded-xl px-3.5 text-sm"
       />
     </div>
   );

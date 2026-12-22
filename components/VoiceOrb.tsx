@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo } from "react";
+import { useEffect } from "react";
 import { gymAudio } from "@/lib/audio";
 import type { VoiceStatus } from "@/lib/useThinkOutLoud";
 
@@ -23,84 +23,54 @@ export function VoiceOrb({
     gymAudio.setDuck(live && speaking);
   }, [live, speaking]);
 
-  const d = useMemo(() => {
-    const n = Math.max(2, bands.length);
-    const amp = live ? (speaking ? 1 : 0.28) * (0.35 + level * 1.4) : 0.08;
-    return bands
-      .map((b, i) => {
-        const x = (i / (n - 1)) * 200;
-        const y = 28 - b * 22 * amp;
-        return `${i === 0 ? "M" : "L"} ${x.toFixed(1)} ${y.toFixed(1)}`;
-      })
-      .join(" ");
-  }, [bands, live, speaking, level]);
-
-  const needle = 8 + level * 40 * (speaking ? 1 : 0.25);
+  const bars = bands.slice(0, 24);
+  const label =
+    status === "quiet"
+      ? "Quiet mode"
+      : status === "denied"
+        ? "Mic blocked"
+        : status === "requesting"
+          ? "Starting mic..."
+          : status === "unsupported"
+            ? "No mic available"
+            : prompt && live
+              ? "Keep talking it through out loud"
+              : speaking
+                ? "Listening..."
+                : "Think out loud";
 
   return (
     <div className="w-full shrink-0">
-      <div className="card-ink relative h-14 overflow-hidden">
-        <svg viewBox="0 0 200 56" className="h-full w-full" preserveAspectRatio="none">
-          {Array.from({ length: 7 }).map((_, i) => (
-            <line
-              key={`h${i}`}
-              x1="0"
-              x2="200"
-              y1={8 * i}
-              y2={8 * i}
-              stroke="#385967"
-              strokeOpacity="0.18"
-              strokeWidth="0.6"
-            />
-          ))}
-          {Array.from({ length: 11 }).map((_, i) => (
-            <line
-              key={`v${i}`}
-              y1="0"
-              y2="56"
-              x1={i * 20}
-              x2={i * 20}
-              stroke="#385967"
-              strokeOpacity="0.16"
-              strokeWidth="0.6"
-            />
-          ))}
-          <path
-            d={d}
-            fill="none"
-            stroke="#a84815"
-            strokeWidth="1.8"
-            strokeLinejoin="round"
-            strokeLinecap="round"
+      <div className="flex items-center justify-between gap-3 rounded-xl border border-[rgba(124,200,255,0.2)] bg-bg-elev px-3 py-2">
+        <div className="flex items-center gap-2">
+          <span
+            className={`h-2 w-2 rounded-full ${
+              live && speaking
+                ? "bg-accent-ice shadow-[0_0_8px_#7cc8ff]"
+                : live
+                  ? "bg-accent/70"
+                  : "bg-muted/40"
+            }`}
           />
-          <line
-            x1="188"
-            y1="50"
-            x2="188"
-            y2={50 - needle}
-            stroke="#1b648d"
-            strokeWidth="2.2"
-            strokeLinecap="round"
-          />
-          <circle cx="188" cy="50" r="2.4" fill="#203343" />
-        </svg>
+          <span className="text-xs font-medium text-accent-light">{label}</span>
+        </div>
+        <div className="flex h-6 items-center gap-[3px]" aria-hidden>
+          {bars.map((b, i) => {
+            const amp = live ? Math.max(0.16, b * (speaking ? 1.15 : 0.45) + level * 0.25) : 0.14;
+            const h = Math.min(100, Math.round(amp * 100));
+            return (
+              <span
+                key={i}
+                className="w-[3px] rounded-full bg-accent transition-[height] duration-75"
+                style={{
+                  height: `${h}%`,
+                  opacity: live ? 0.55 + Math.min(0.45, amp * 0.5) : 0.25,
+                }}
+              />
+            );
+          })}
+        </div>
       </div>
-      <p className="mt-0.5 text-center font-mono text-[10px] uppercase tracking-[0.16em] text-rust">
-        {status === "quiet"
-          ? "Quiet mode"
-          : status === "denied"
-            ? "Mic blocked"
-            : status === "requesting"
-              ? "Mic live in a second"
-              : status === "unsupported"
-                ? "No mic API"
-                : speaking
-                  ? "Think out loud"
-                  : "Think out loud"}
-      </p>
-      {prompt && live && (
-        <p className="text-center font-mono text-[10px] text-steel">Keep talking it through</p>
-      )}
     </div>
   );
 }

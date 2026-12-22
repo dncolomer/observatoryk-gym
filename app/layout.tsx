@@ -1,25 +1,20 @@
 import type { Metadata, Viewport } from "next";
-import { IBM_Plex_Mono, Newsreader, Source_Sans_3 } from "next/font/google";
+import { JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
 import { GymProvider } from "@/components/GymProvider";
 import { RegisterSW } from "@/components/RegisterSW";
 import { getBasePath } from "@/lib/paths";
 import "./globals.css";
 
-const sans = Source_Sans_3({
+const sans = Plus_Jakarta_Sans({
   variable: "--font-sans-body",
   subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
 });
 
-const display = Newsreader({
-  variable: "--font-display",
+const mono = JetBrains_Mono({
+  variable: "--font-mono-code",
   subsets: ["latin"],
-  weight: ["500", "600", "700"],
-});
-
-const mono = IBM_Plex_Mono({
-  variable: "--font-mono",
-  weight: ["400", "500"],
-  subsets: ["latin"],
+  weight: ["400", "500", "600"],
 });
 
 const base = getBasePath();
@@ -33,7 +28,7 @@ export const metadata: Metadata = {
   appleWebApp: {
     capable: true,
     title: "OK Gym",
-    statusBarStyle: "default",
+    statusBarStyle: "black-translucent",
   },
   icons: {
     icon: `${base}/icon.svg`,
@@ -42,7 +37,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#eee3c8",
+  themeColor: "#04080f",
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
@@ -52,7 +47,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${sans.variable} ${display.variable} ${mono.variable} h-dvh overflow-hidden antialiased`}
+      className={`${sans.variable} ${mono.variable} h-dvh overflow-hidden antialiased`}
     >
       <body className="h-dvh overflow-hidden">
         <GymProvider>

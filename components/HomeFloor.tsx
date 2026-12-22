@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { BayHub } from "@/components/BayHub";
 import { LiftArt } from "@/components/LiftArt";
 import { MusicToggle } from "@/components/MusicToggle";
 import { LogRepModal } from "@/components/LogRepModal";
@@ -35,68 +34,88 @@ export function HomeFloor() {
   );
 
   return (
-    <Screen>
-      <header className="flex shrink-0 items-center justify-between gap-2">
-        <h1 className="font-display text-[1.7rem] leading-none text-char">
-          Observatory-K <span className="text-muted">/</span> Gym
-        </h1>
-        <div className="flex items-center gap-1.5">
-          <MusicToggle compact />
-          <span className="chip px-2 py-0.5 font-mono text-[9px] uppercase tracking-[0.12em]">
-            Local
+    <Screen wide>
+      <header className="flex shrink-0 items-center justify-between gap-2 pb-2.5 sm:pb-3">
+        <div className="flex min-w-0 items-baseline gap-2.5">
+          <h1 className="truncate text-lg font-bold tracking-tight text-text sm:text-xl">
+            Thinking Gym
+          </h1>
+          <span className="shrink-0 font-mono text-xs font-medium text-accent-light">
+            {ready ? stats.minutes : 0} min this week
           </span>
         </div>
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+          <MusicToggle compact />
+          <Link
+            href={withBasePath("/log")}
+            className="pill hidden rounded-lg px-3 py-1.5 text-xs font-medium sm:inline-flex"
+          >
+            Log
+          </Link>
+          <Link
+            href={withBasePath("/settings")}
+            className="pill hidden rounded-lg px-3 py-1.5 text-xs font-medium sm:inline-flex"
+          >
+            Settings
+          </Link>
+          <button
+            type="button"
+            onClick={() => setOpen(true)}
+            className="btn-primary hidden rounded-lg px-3.5 py-1.5 text-xs sm:inline-flex"
+          >
+            + Log rep
+          </button>
+        </div>
       </header>
-      <p className="mt-0.5 shrink-0 font-mono text-[10px] uppercase tracking-[0.14em] text-muted">
-        Think out loud. Four simple drills.
-      </p>
 
-      <div className="flex min-h-0 flex-1 items-center justify-center py-1">
-        <BayHub size={118} minutes={ready ? stats.minutes : 0} />
-      </div>
-
-      <div className="grid shrink-0 grid-cols-2 gap-2">
+      <main className="grid min-h-0 flex-1 grid-cols-2 grid-rows-2 gap-2.5 sm:gap-4">
         {CARDS.map((id) => {
           const meta = LIFT_META[id];
           return (
             <Link
               key={id}
               href={withBasePath(`/lift/${id}`)}
-              className="card-ink flex min-h-0 flex-col overflow-hidden"
+              className="group relative flex min-h-0 flex-col overflow-hidden rounded-2xl border border-[rgba(124,200,255,0.22)] bg-surface transition duration-150 hover:border-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
             >
-              <LiftArt lift={id} className="h-[4.35rem] w-full" />
-              <div className="px-2 py-1.5">
-                <div className="font-display text-[1.02rem] leading-[0.95] text-char">
+              <LiftArt
+                lift={id}
+                className="absolute inset-0 h-full w-full transition duration-300 group-hover:scale-[1.03]"
+              />
+              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#04080f]/95 via-[#04080f]/45 to-transparent" />
+              <div className="relative mt-auto p-3 sm:p-4">
+                <h2 className="text-base font-bold leading-tight text-text sm:text-xl">
                   {meta.name}
-                </div>
-                <p className="mt-0.5 text-[11px] leading-tight text-muted">{meta.blurb}</p>
+                </h2>
+                <p className="mt-1 text-[13px] leading-snug text-[#c7daf0] sm:text-sm">
+                  {meta.blurb}
+                </p>
               </div>
             </Link>
           );
         })}
-      </div>
+      </main>
 
-      <div className="mt-2 flex shrink-0 gap-2">
+      <nav className="mt-2.5 flex shrink-0 items-center gap-2 sm:hidden">
         <Link
           href={withBasePath("/log")}
-          className="chip flex-1 py-2 text-center font-mono text-[11px] uppercase tracking-[0.12em]"
+          className="btn-ghost flex min-h-12 flex-1 items-center justify-center rounded-xl text-sm font-medium"
         >
           Log
         </Link>
         <Link
           href={withBasePath("/settings")}
-          className="chip flex-1 py-2 text-center font-mono text-[11px] uppercase tracking-[0.12em]"
+          className="btn-ghost flex min-h-12 flex-1 items-center justify-center rounded-xl text-sm font-medium"
         >
           Settings
         </Link>
         <button
           type="button"
           onClick={() => setOpen(true)}
-          className="btn-stamp flex-[1.35] py-2 font-display text-lg"
+          className="btn-primary flex min-h-12 flex-[1.35] items-center justify-center rounded-xl text-sm"
         >
-          + Rep
+          + Log rep
         </button>
-      </div>
+      </nav>
 
       <LogRepModal
         open={open}

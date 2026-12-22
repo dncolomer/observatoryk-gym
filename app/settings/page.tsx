@@ -15,26 +15,28 @@ export default function SettingsPage() {
 
   return (
     <Screen>
-      <div className="flex shrink-0 items-center justify-between">
+      <div className="flex shrink-0 items-center justify-between pb-2">
         <Link
           href={withBasePath("/")}
-          className="font-mono text-[11px] uppercase tracking-[0.16em] text-muted"
+          className="pill rounded-lg px-3 py-1.5 text-xs font-medium"
         >
-          ← Floor
+          ← Back
         </Link>
         <MusicToggle compact />
       </div>
-      <h1 className="mt-2 shrink-0 font-display text-3xl leading-none">Settings</h1>
-      <p className="chip mt-2 shrink-0 px-3 py-2 font-mono text-[10px] uppercase tracking-[0.12em] text-steel">
+
+      <h1 className="shrink-0 text-2xl font-bold text-text sm:text-3xl">Settings</h1>
+      <p className="mt-2 shrink-0 rounded-xl border border-accent/35 bg-accent/10 px-3.5 py-2.5 font-mono text-xs text-accent-ice">
         Local-only · 0 bytes leave this device
       </p>
-      <p className="mt-2 shrink-0 text-sm leading-snug text-muted">
-        Private drills on this phone. Nothing here phones home.
+      <p className="mt-2 shrink-0 text-sm leading-relaxed text-muted">
+        Everything stays on your device. No accounts, no tracking, no uploads.
       </p>
-      <div className="mt-3 flex min-h-0 flex-1 flex-col justify-center gap-2">
+
+      <div className="mt-4 flex min-h-0 flex-1 flex-col justify-center gap-2.5">
         <button
           type="button"
-          className="card-ink w-full px-4 py-3 text-left"
+          className="btn-ghost min-h-12 w-full rounded-xl px-4 text-left text-base font-medium"
           onClick={() => {
             const blob = new Blob([exportLogJson()], { type: "application/json" });
             const url = URL.createObjectURL(blob);
@@ -50,7 +52,7 @@ export default function SettingsPage() {
         </button>
         <button
           type="button"
-          className="card-ink w-full px-4 py-3 text-left"
+          className="btn-ghost min-h-12 w-full rounded-xl px-4 text-left text-base font-medium"
           onClick={() => fileRef.current?.click()}
         >
           Import JSON backup
@@ -73,7 +75,7 @@ export default function SettingsPage() {
         />
         <button
           type="button"
-          className="w-full border-2 border-rust px-4 py-3 text-left text-rust"
+          className="min-h-12 w-full rounded-xl border border-danger/40 bg-danger/10 px-4 text-left text-base font-medium text-danger"
           onClick={() => {
             if (confirm("Wipe the local log on this device?")) {
               replace(clearLog());
@@ -84,10 +86,11 @@ export default function SettingsPage() {
           Wipe local log
         </button>
       </div>
-      {msg && <p className="mt-2 shrink-0 text-sm text-rust">{msg}</p>}
-      <p className="mt-2 shrink-0 text-[11px] leading-snug text-muted">
-        Voice stays in RAM for the current set. The log lives in localStorage. Quiet
-        mode is for when you cannot speak.
+
+      {msg && <p className="mt-2 shrink-0 text-sm text-accent-ice">{msg}</p>}
+      <p className="mt-2 shrink-0 text-xs leading-relaxed text-muted">
+        Voice audio stays in memory during your set. Your training log lives in
+        browser storage. Use quiet mode whenever you prefer to type.
       </p>
     </Screen>
   );

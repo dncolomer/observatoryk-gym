@@ -26,72 +26,53 @@ export function SetComplete({
     void gymAudio.cue("complete");
   }, []);
   return (
-    <div className="fixed inset-0 z-50 flex h-dvh max-h-dvh flex-col overflow-hidden bg-paper px-4 pt-[max(0.5rem,env(safe-area-inset-top))] pb-[max(0.5rem,env(safe-area-inset-bottom))]">
+    <div className="fixed inset-0 z-50 flex h-dvh max-h-dvh flex-col overflow-hidden bg-[#04080f]/95 px-4 pt-[max(0.75rem,env(safe-area-inset-top))] pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-sm">
       <div className="mx-auto flex h-full w-full max-w-md flex-col items-center justify-center text-center">
-        <div className="stamp-burst relative grid h-32 w-56 place-items-center">
-          <svg viewBox="0 0 220 120" className="absolute inset-0 h-full w-full">
-            <ellipse
-              cx="110"
-              cy="60"
-              rx="100"
-              ry="48"
-              fill="none"
-              stroke="#a84815"
-              strokeWidth="6"
-            />
-            <ellipse
-              cx="110"
-              cy="60"
-              rx="92"
-              ry="40"
-              fill="none"
-              stroke="#ba4711"
-              strokeWidth="1.5"
-              strokeDasharray="4 3"
-            />
-          </svg>
-          <p className="relative font-display text-[2.15rem] leading-[0.85] text-rust">
-            SET
-            <br />
-            COMPLETE
-          </p>
+        <div className="pop-in inline-flex items-center gap-2 rounded-full border border-accent/40 bg-accent/15 px-4 py-1.5 font-mono text-xs uppercase tracking-widest text-accent-ice">
+          Set complete
         </div>
-        <p className="mt-3 font-display text-3xl text-char">
-          {elapsedLabel}{" "}
-          <span className="font-mono text-sm uppercase tracking-[0.12em] text-muted">
-            Unassisted
-          </span>
+
+        <p className="mt-4 font-mono text-5xl font-bold tracking-tight text-text sm:text-6xl">
+          {elapsedLabel}
         </p>
-        {voicePct !== null && (
-          <p className="mt-1 font-mono text-[11px] uppercase tracking-[0.16em] text-steel">
-            Voice active {Math.round(voicePct * 100)}%
-          </p>
-        )}
-        {deltaLine && (
-          <p className="mt-1 font-mono text-[11px] uppercase tracking-[0.14em] text-rust">
-            {deltaLine}
-          </p>
-        )}
-        <p className="mt-4 font-mono text-[11px] uppercase tracking-[0.18em] text-muted">
-          How heavy was that?
+        <p className="mt-1 text-sm text-muted">Unassisted focus</p>
+
+        <div className="mt-5 flex w-full flex-col gap-2">
+          {voicePct !== null && (
+            <div className="panel flex items-center justify-between rounded-xl px-4 py-3 text-sm">
+              <span className="text-muted">Voice active</span>
+              <span className="font-mono font-semibold text-accent-light">
+                {Math.round(voicePct * 100)}%
+              </span>
+            </div>
+          )}
+          {deltaLine && (
+            <div className="panel flex items-center justify-between rounded-xl px-4 py-3 text-sm">
+              <span className="text-muted">Result</span>
+              <span className="font-mono font-semibold text-text">{deltaLine}</span>
+            </div>
+          )}
+        </div>
+
+        <p className="mt-6 text-sm font-medium text-muted">
+          How heavy did that feel?
         </p>
-        <div className="mt-2 grid w-full grid-cols-4 gap-1.5">
+        <div className="mt-2.5 grid w-full grid-cols-4 gap-2">
           {STAMPS.map((s) => (
             <button
               key={s.rpe}
               type="button"
               onClick={() => onRpe(s.rpe)}
-              className={`min-h-11 border-2 border-ink px-1 font-mono text-[11px] uppercase tracking-wide ${
-                s.rpe >= 4 ? "bg-rust text-paper-hot" : "bg-paper-hot text-ink"
+              className={`min-h-12 rounded-xl text-sm font-semibold ${
+                s.rpe >= 4 ? "btn-primary" : "btn-ghost"
               }`}
-              style={{ boxShadow: "2px 2px 0 #203343" }}
             >
               {s.label}
             </button>
           ))}
         </div>
-        <p className="mt-3 font-mono text-[10px] uppercase tracking-[0.14em] text-muted">
-          Tap a stamp to log the rep
+        <p className="mt-3 text-xs text-muted">
+          Tap one to save to your device
         </p>
       </div>
     </div>

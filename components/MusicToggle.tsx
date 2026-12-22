@@ -17,12 +17,12 @@ export function MusicToggle({ compact = false }: { compact?: boolean }) {
         const next = await gymAudio.toggleMusic();
         setOn(next);
       }}
-      className={`${on ? "chip-on" : "chip"} px-2 py-1 font-mono uppercase tracking-[0.12em] ${
-        compact ? "text-[10px]" : "text-[11px]"
+      className={`${on ? "pill-on" : "pill"} rounded-lg font-medium ${
+        compact ? "px-2.5 py-1.5 text-xs" : "px-3 py-1.5 text-sm"
       }`}
       aria-pressed={on}
     >
-      {on ? "Music on" : "Music"}
+      {on ? "Music: On" : "Music"}
     </button>
   );
 }

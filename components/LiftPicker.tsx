@@ -46,58 +46,65 @@ export function LiftPicker({ lift }: { lift: LiftId }) {
 
   return (
     <Screen>
-      <div className="flex shrink-0 items-center justify-between">
+      <div className="flex shrink-0 items-center justify-between gap-2 pb-2">
         <Link
           href={withBasePath("/")}
-          className="font-mono text-[11px] uppercase tracking-[0.16em] text-muted"
+          className="pill rounded-lg px-3 py-1.5 text-xs font-medium"
         >
-          ← Floor
+          ← Back
         </Link>
+        <span className="font-mono text-xs text-muted">
+          {i + 1} / {items.length}
+        </span>
         <MusicToggle compact />
       </div>
-      <h1 className="mt-1 shrink-0 font-display text-3xl leading-none text-char">{meta.name}</h1>
-      <p className="mt-0.5 shrink-0 font-mono text-[11px] uppercase tracking-[0.14em] text-steel">
-        {meta.muscle}
-      </p>
-      <p className="mt-0.5 shrink-0 text-sm text-muted">{meta.blurb}</p>
 
-      <div className="mt-2 flex min-h-0 flex-1 flex-col">
-        <p className="text-center font-mono text-[11px] uppercase tracking-[0.16em] text-muted">
-          {String(i + 1).padStart(2, "0")} / {String(items.length).padStart(2, "0")}
-        </p>
-        <div className="card-ink mt-2 flex min-h-0 flex-1 flex-col overflow-hidden">
-          <LiftArt lift={lift} className="h-[7.5rem] w-full shrink-0" />
-          <div className="flex min-h-0 flex-1 flex-col justify-center px-3 py-2">
-            <div className="font-display text-3xl leading-none text-char">{item.title}</div>
-            <div className="mt-1 text-sm text-muted">{item.setting}</div>
-          </div>
+      <div className="shrink-0">
+        <h1 className="text-2xl font-bold tracking-tight text-text sm:text-3xl">
+          {meta.name}
+        </h1>
+        <p className="mt-0.5 text-sm text-muted sm:text-base">{meta.blurb}</p>
+      </div>
+
+      <div className="relative mt-3 flex min-h-0 flex-1 flex-col overflow-hidden rounded-2xl border border-[rgba(124,200,255,0.22)] bg-surface">
+        <LiftArt lift={lift} className="absolute inset-0 h-full w-full" />
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#04080f]/95 via-[#04080f]/45 to-transparent" />
+        <div className="relative mt-auto p-4 sm:p-6">
+          <span className="font-mono text-xs uppercase tracking-wider text-accent-light">
+            Scenario {i + 1}
+          </span>
+          <h2 className="mt-1 text-2xl font-bold leading-tight text-text sm:text-3xl">
+            {item.title}
+          </h2>
+          <p className="mt-1 text-sm text-[#c7daf0] sm:text-base">{item.setting}</p>
         </div>
-        <div className="mt-2 flex shrink-0 items-center gap-2">
-          <button
-            type="button"
-            className="chip grid h-11 w-11 place-items-center text-xl disabled:opacity-30"
-            aria-label="Previous"
-            disabled={i === 0}
-            onClick={() => setI((n) => Math.max(0, n - 1))}
-          >
-            ‹
-          </button>
-          <Link
-            href={withBasePath(`/lift/${lift}/${item.id}`)}
-            className="btn-stamp flex h-11 flex-1 items-center justify-center font-display text-2xl"
-          >
-            Train this
-          </Link>
-          <button
-            type="button"
-            className="chip grid h-11 w-11 place-items-center text-xl disabled:opacity-30"
-            aria-label="Next"
-            disabled={i === items.length - 1}
-            onClick={() => setI((n) => Math.min(items.length - 1, n + 1))}
-          >
-            ›
-          </button>
-        </div>
+      </div>
+
+      <div className="mt-3 flex shrink-0 items-center gap-2.5">
+        <button
+          type="button"
+          className="btn-ghost grid h-12 w-12 shrink-0 place-items-center rounded-xl text-xl disabled:opacity-35"
+          aria-label="Previous"
+          disabled={i === 0}
+          onClick={() => setI((n) => Math.max(0, n - 1))}
+        >
+          ‹
+        </button>
+        <Link
+          href={withBasePath(`/lift/${lift}/${item.id}`)}
+          className="btn-primary flex min-h-12 flex-1 items-center justify-center rounded-xl text-base"
+        >
+          Open drill
+        </Link>
+        <button
+          type="button"
+          className="btn-ghost grid h-12 w-12 shrink-0 place-items-center rounded-xl text-xl disabled:opacity-35"
+          aria-label="Next"
+          disabled={i === items.length - 1}
+          onClick={() => setI((n) => Math.min(items.length - 1, n + 1))}
+        >
+          ›
+        </button>
       </div>
     </Screen>
   );

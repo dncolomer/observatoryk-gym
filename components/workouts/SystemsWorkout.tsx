@@ -13,7 +13,7 @@ import {
   type SimState,
   type SystemsExercise,
 } from "@/lib/exercises/systems";
-import { withBase } from "@/lib/paths";
+import { withBasePath } from "@/lib/paths";
 import { gymAudio } from "@/lib/audio";
 import { loadQuiet, loggedMinutes, saveQuiet } from "@/lib/session";
 import { useThinkOutLoud } from "@/lib/useThinkOutLoud";
@@ -67,12 +67,12 @@ export function SystemsWorkout({
 
   const actualT2 = frames[2];
   const mismatches = ex.predict.filter((id) => predict[id] !== actualT2[id]);
-  const deltaLine = `Model delta: ${mismatches.length}/${ex.predict.length} nodes`;
+  const deltaLine = `${ex.predict.length - mismatches.length} of ${ex.predict.length} matched`;
 
   return (
     <Screen>
       <WorkoutHeader
-        kicker={`Systems · ${ex.title}`}
+        kicker={`Systems Tracing · ${ex.title}`}
         remainingMs={remaining}
         quiet={quiet}
         onToggleQuiet={() => {
@@ -81,47 +81,57 @@ export function SystemsWorkout({
           saveQuiet(next);
         }}
       />
+
       {phase === "trace" && (
-        <>
-          <p className="mt-1 shrink-0 text-center text-xs text-muted">{ex.brief}</p>
-          <ul className="mt-1 shrink-0 space-y-0.5 text-[11px] leading-tight text-char/80">
+        <div className="panel mt-2 shrink-0 rounded-2xl p-3 sm:p-4">
+          <p className="text-base font-semibold leading-snug text-text sm:text-lg">
+            {ex.brief}
+          </p>
+          <ul className="mt-1.5 space-y-1 text-xs leading-snug text-muted sm:text-sm">
             {ex.rules.map((r) => (
-              <li key={r}>· {r}</li>
+              <li key={r}>• {r}</li>
             ))}
           </ul>
-        </>
+        </div>
       )}
-      <p className="mt-1 shrink-0 text-center font-mono text-[10px] uppercase tracking-[0.16em] text-steel">
+
+      <p className="mt-2 shrink-0 text-center font-mono text-xs uppercase tracking-wider text-accent-light">
         {phase === "trace"
-          ? "Predict t+2"
+          ? "Enter your guess for 2 steps ahead"
           : phase === "run"
-            ? `Run t=${tick}`
-            : "Inspect"}
+            ? `Running step ${tick} of 2`
+            : "Done"}
       </p>
+
       {phase === "run" && tick === 2 ? (
-        <div className="card-ink mt-1 min-h-0 flex-1 overflow-hidden">
-          <table className="w-full text-left text-[11px]">
-            <thead className="bg-vellum font-mono uppercase tracking-wider text-muted">
+        <div className="panel mt-2 min-h-0 flex-1 overflow-hidden rounded-2xl">
+          <table className="w-full text-left text-sm">
+            <thead className="bg-surface-2 font-mono text-xs uppercase tracking-wider text-muted">
               <tr>
-                <th className="px-2 py-1">Node</th>
-                <th>Yours</th>
-                <th>Run</th>
+                <th className="px-4 py-2.5">Station</th>
+                <th className="py-2.5">Your guess</th>
+                <th className="py-2.5">Actual</th>
               </tr>
             </thead>
             <tbody>
-              {ex.predict.map((id) => (
-                <tr key={id} className="border-t border-ink/20">
-                  <td className="px-2 py-1">{ex.nodes.find((n) => n.id === id)?.label}</td>
-                  <td className="font-mono">{predict[id]}</td>
-                  <td
-                    className={`font-mono ${
-                      predict[id] === actualT2[id] ? "text-steel" : "text-rust"
-                    }`}
-                  >
-                    {actualT2[id]}
-                  </td>
-                </tr>
-              ))}
+              {ex.predict.map((id) => {
+                const ok = predict[id] === actualT2[id];
+                return (
+                  <tr key={id} className="border-t border-[rgba(124,200,255,0.14)]">
+                    <td className="px-4 py-3 font-medium text-text">
+                      {ex.nodes.find((n) => n.id === id)?.label}
+                    </td>
+                    <td className="py-3 font-mono text-muted">{predict[id]}</td>
+                    <td
+                      className={`py-3 font-mono font-semibold ${
+                        ok ? "text-accent-ice" : "text-danger"
+                      }`}
+                    >
+                      {actualT2[id]}
+                    </td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
         </div>
@@ -137,45 +147,46 @@ export function SystemsWorkout({
           highlight={undefined}
         />
       )}
-      <div className="mt-1 shrink-0">
+
+      <div className="mt-2 flex shrink-0 flex-col gap-2">
         <VoiceOrb
-          compact
           bands={voice.bands}
           level={voice.level}
           speaking={voice.speaking}
           status={voice.status}
           prompt={voice.prompt}
         />
+        <TranscriptPane
+          value={voice.transcript}
+          onChange={voice.setTranscript}
+          quiet={quiet}
+        />
+        {phase === "trace" ? (
+          <button
+            type="button"
+            className="btn-primary min-h-12 w-full rounded-xl text-base"
+            onClick={() => {
+              setPhase("run");
+              setTick(0);
+            }}
+          >
+            Lock in and run
+          </button>
+        ) : (
+          <button
+            type="button"
+            className="btn-primary min-h-12 w-full rounded-xl text-base"
+            disabled={tick < 2}
+            onClick={() => {
+              voice.stopAndFinalize();
+              setPhase("done");
+            }}
+          >
+            Finish set
+          </button>
+        )}
       </div>
-      <TranscriptPane
-        value={voice.transcript}
-        onChange={voice.setTranscript}
-        quiet={quiet}
-      />
-      {phase === "trace" ? (
-        <button
-          type="button"
-          className="btn-stamp mt-2 min-h-11 w-full shrink-0 font-display text-xl"
-          onClick={() => {
-            setPhase("run");
-            setTick(0);
-          }}
-        >
-          Lock and run
-        </button>
-      ) : (
-        <button
-          type="button"
-          className="btn-stamp mt-2 min-h-11 w-full shrink-0 font-display text-xl disabled:opacity-40"
-          disabled={tick < 2}
-          onClick={() => {
-            voice.stopAndFinalize();
-            setPhase("done");
-          }}
-        >
-          Commit set
-        </button>
-      )}
+
       {phase === "done" && (
         <SetComplete
           elapsedLabel={formatElapsed(Date.now() - started)}
@@ -194,7 +205,7 @@ export function SystemsWorkout({
               kind: "in-app",
               note: voice.transcript || undefined,
             });
-            router.push(withBase("/"));
+            router.push(withBasePath("/"));
           }}
         />
       )}
