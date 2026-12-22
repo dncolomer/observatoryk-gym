@@ -21,7 +21,7 @@ export type SystemsExercise = {
 export const SYSTEMS: SystemsExercise[] = [
   {
     id: "coffee-line",
-    title: "Coffee Shop Line",
+    title: "Coffee Shop Queue",
     setting: "Three stations",
     prompt:
       "Coffee shop: one person moves right each minute. Predict each spot in 2 minutes.",

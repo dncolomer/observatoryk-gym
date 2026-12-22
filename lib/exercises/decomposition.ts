@@ -18,7 +18,7 @@ export type DecompExercise = {
 export const DECOMPOSITIONS: DecompExercise[] = [
   {
     id: "dinner-30",
-    title: "Dinner for 30",
+    title: "30-Person Dinner",
     setting: "Tonight, your place",
     prompt:
       "You're hosting 30 people tonight. Sort each piece into first, next, or skip.",

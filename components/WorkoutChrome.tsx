@@ -1,9 +1,12 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
-import { MusicToggle } from "@/components/MusicToggle";
+import { GuideSheet } from "@/components/GuideSheet";
+import { LiftArt } from "@/components/LiftArt";
 import { VoiceOrb } from "@/components/VoiceOrb";
 import { withBasePath } from "@/lib/paths";
+import type { LiftId } from "@/lib/types";
 import type { VoiceStatus } from "@/lib/useThinkOutLoud";
 
 export function formatClock(ms: number) {
@@ -23,6 +26,8 @@ export function WorkoutShell({
   ctaDisabled,
   onCta,
   voice,
+  lift,
+  example,
   children,
 }: {
   remainingMs: number;
@@ -33,6 +38,8 @@ export function WorkoutShell({
   cta: string;
   ctaDisabled?: boolean;
   onCta: () => void;
+  lift: LiftId;
+  example: string;
   voice: {
     bands: number[];
     level: number;
@@ -41,8 +48,12 @@ export function WorkoutShell({
   };
   children: React.ReactNode;
 }) {
+  const [guide, setGuide] = useState(false);
   return (
-    <div className="relative mx-auto flex h-[var(--gym-h)] max-h-[var(--gym-h)] w-full max-w-[390px] flex-col overflow-hidden px-3 pt-[max(0.4rem,env(safe-area-inset-top))] pb-[max(0.4rem,env(safe-area-inset-bottom))]">
+    <div className="relative h-[var(--gym-h)] max-h-[var(--gym-h)] w-full overflow-hidden">
+      <LiftArt lift={lift} className="absolute inset-0 h-full w-full opacity-25" />
+      <div className="absolute inset-0 bg-[#04080f]/85" />
+      <div className="relative z-10 mx-auto flex h-full w-full max-w-[390px] flex-col overflow-hidden px-3 pt-[max(0.4rem,env(safe-area-inset-top))] pb-[max(0.4rem,env(safe-area-inset-bottom))]">
       <header className="grid h-[52px] shrink-0 grid-cols-[1fr_auto_1fr] items-center">
         <div className="flex justify-start">
           <Link
@@ -57,7 +68,14 @@ export function WorkoutShell({
           {formatClock(remainingMs)}
         </p>
         <div className="flex items-center justify-end gap-1">
-          <MusicToggle touch />
+          <button
+            type="button"
+            onClick={() => setGuide(true)}
+            className="grid h-12 w-12 place-items-center rounded-xl text-base font-semibold text-accent-ice"
+            aria-label="How it works"
+          >
+            ?
+          </button>
           <button
             type="button"
             onClick={onToggleQuiet}
@@ -99,6 +117,8 @@ export function WorkoutShell({
           {cta}
         </button>
       </div>
+      </div>
+      {guide && <GuideSheet lift={lift} example={example} onClose={() => setGuide(false)} />}
     </div>
   );
 }

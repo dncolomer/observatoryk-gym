@@ -53,6 +53,8 @@ export function SystemsWorkout({
   return (
     <div className="relative h-[var(--gym-h)] max-h-[var(--gym-h)] overflow-hidden">
       <WorkoutShell
+        lift="systems"
+        example={ex.example}
         remainingMs={clock.remaining}
         quiet={clock.quiet}
         onToggleQuiet={clock.toggleQuiet}

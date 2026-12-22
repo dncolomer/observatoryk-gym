@@ -115,6 +115,8 @@ export function DecompositionWorkout({
   return (
     <div className="relative h-[var(--gym-h)] max-h-[var(--gym-h)] overflow-hidden">
       <WorkoutShell
+        lift="decomposition"
+        example={ex.example}
         remainingMs={clock.remaining}
         quiet={clock.quiet}
         onToggleQuiet={clock.toggleQuiet}
@@ -244,6 +246,8 @@ export function RebuildWorkout({
   return (
     <div className="relative h-[var(--gym-h)] max-h-[var(--gym-h)] overflow-hidden">
       <WorkoutShell
+        lift="rebuild"
+        example={ex.example}
         remainingMs={clock.remaining}
         quiet={clock.quiet}
         onToggleQuiet={clock.toggleQuiet}
@@ -342,6 +346,8 @@ export function FermiWorkout({
   return (
     <div className="relative h-[var(--gym-h)] max-h-[var(--gym-h)] overflow-hidden">
       <WorkoutShell
+        lift="fermi"
+        example={ex.example}
         remainingMs={clock.remaining}
         quiet={clock.quiet}
         onToggleQuiet={clock.toggleQuiet}
