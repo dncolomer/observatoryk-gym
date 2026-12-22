@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { LiftArt } from "@/components/LiftArt";
 import { MusicToggle } from "@/components/MusicToggle";
 import { Screen } from "@/components/Screen";
 import { gymAudio } from "@/lib/audio";
@@ -11,7 +12,7 @@ import {
   saveBound,
   saveSkipIntro,
 } from "@/lib/session";
-import { withBase } from "@/lib/paths";
+import { withBasePath } from "@/lib/paths";
 import { LIFT_META, type BoundMinutes, type LiftId } from "@/lib/types";
 
 type GatePhase = "how" | "example" | "count";
@@ -56,14 +57,10 @@ export function DrillWizard({
   if (phase === "count" && count !== null) {
     return (
       <Screen className="items-center justify-center">
-        <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-muted">
-          {title}
-        </p>
+        <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-muted">{title}</p>
         <p
-          className={`mt-4 font-display leading-none tracking-wide ${
-            count === "GO"
-              ? "text-8xl text-amber glow-amber"
-              : "text-[9rem] text-plasma glow-plasma"
+          className={`stamp-burst mt-3 font-display leading-none ${
+            count === "GO" ? "text-8xl text-rust" : "text-[8.5rem] text-ink"
           }`}
         >
           {count}
@@ -76,28 +73,27 @@ export function DrillWizard({
     <Screen>
       <div className="flex shrink-0 items-center justify-between gap-2">
         <Link
-          href={withBase(`/lift/${lift}`)}
-          className="font-mono text-[11px] uppercase tracking-[0.18em] text-muted"
+          href={withBasePath(`/lift/${lift}`)}
+          className="font-mono text-[11px] uppercase tracking-[0.16em] text-muted"
         >
           ← Back
         </Link>
         <MusicToggle compact />
       </div>
+      <LiftArt lift={lift} className="mt-2 h-[4.6rem] w-full shrink-0 border-2 border-ink" />
 
       {phase === "how" ? (
         <div className="flex min-h-0 flex-1 flex-col">
-          <p className="mt-2 font-mono text-[10px] uppercase tracking-[0.2em] text-plasma">
+          <p className="mt-2 font-mono text-[10px] uppercase tracking-[0.16em] text-steel">
             How it works
           </p>
-          <h1 className="mt-1 font-display text-4xl leading-none tracking-wide">
-            {meta.name}
-          </h1>
-          <p className="mt-4 text-[15px] leading-snug text-white/90">{meta.how}</p>
-          <p className="mt-3 text-[15px] leading-snug text-plasma">{meta.talk}</p>
-          <div className="mt-auto flex flex-col gap-3 pt-4">
+          <h1 className="mt-1 font-display text-3xl leading-none text-char">{meta.name}</h1>
+          <p className="mt-3 text-[15px] leading-snug text-char">{meta.how}</p>
+          <p className="mt-2 text-[15px] leading-snug text-steel">{meta.talk}</p>
+          <div className="mt-auto flex flex-col gap-2 pt-3">
             <button
               type="button"
-              className="btn-solar min-h-12 w-full rounded-full font-display text-2xl tracking-wide"
+              className="btn-stamp min-h-11 w-full font-display text-2xl"
               onClick={() => setPhase("example")}
             >
               Next
@@ -116,14 +112,12 @@ export function DrillWizard({
         </div>
       ) : (
         <div className="flex min-h-0 flex-1 flex-col">
-          <p className="mt-2 font-mono text-[10px] uppercase tracking-[0.2em] text-amber">
+          <p className="mt-2 font-mono text-[10px] uppercase tracking-[0.16em] text-rust">
             Quick example
           </p>
-          <h1 className="mt-1 font-display text-4xl leading-none tracking-wide">
-            {title}
-          </h1>
-          <p className="mt-3 text-[15px] leading-snug text-white/90">{example}</p>
-          <p className="mt-5 text-[11px] uppercase tracking-[0.2em] text-muted">
+          <h1 className="mt-1 font-display text-3xl leading-none text-char">{title}</h1>
+          <p className="mt-2 text-[15px] leading-snug text-char">{example}</p>
+          <p className="mt-3 font-mono text-[11px] uppercase tracking-[0.16em] text-muted">
             Duration
           </p>
           <div className="mt-2 flex gap-2">
@@ -135,10 +129,8 @@ export function DrillWizard({
                   setBound(m);
                   saveBound(lift, m);
                 }}
-                className={`min-h-11 flex-1 rounded-full border font-display text-xl ${
-                  bound === m
-                    ? "border-amber bg-amber/15 text-amber-hot"
-                    : "border-white/20 text-white/70"
+                className={`min-h-10 flex-1 font-display text-xl ${
+                  bound === m ? "chip-on" : "chip"
                 }`}
               >
                 {m}m
@@ -147,7 +139,7 @@ export function DrillWizard({
           </div>
           <button
             type="button"
-            className="btn-solar mt-auto min-h-14 w-full rounded-full font-display text-3xl tracking-[0.1em]"
+            className="btn-stamp mt-auto min-h-12 w-full font-display text-3xl"
             onClick={() => {
               saveBound(lift, bound);
               setPhase("count");

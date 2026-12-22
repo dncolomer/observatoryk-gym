@@ -1,23 +1,24 @@
 import type { Metadata, Viewport } from "next";
-import { Bebas_Neue, JetBrains_Mono, Outfit } from "next/font/google";
+import { IBM_Plex_Mono, Newsreader, Source_Sans_3 } from "next/font/google";
 import { GymProvider } from "@/components/GymProvider";
 import { RegisterSW } from "@/components/RegisterSW";
 import { getBasePath } from "@/lib/paths";
 import "./globals.css";
 
-const outfit = Outfit({
-  variable: "--font-outfit",
+const sans = Source_Sans_3({
+  variable: "--font-sans-body",
   subsets: ["latin"],
 });
 
-const bebas = Bebas_Neue({
-  variable: "--font-bebas",
-  weight: "400",
+const display = Newsreader({
+  variable: "--font-display",
   subsets: ["latin"],
+  weight: ["500", "600", "700"],
 });
 
-const jetbrains = JetBrains_Mono({
-  variable: "--font-jetbrains",
+const mono = IBM_Plex_Mono({
+  variable: "--font-mono",
+  weight: ["400", "500"],
   subsets: ["latin"],
 });
 
@@ -32,7 +33,7 @@ export const metadata: Metadata = {
   appleWebApp: {
     capable: true,
     title: "OK Gym",
-    statusBarStyle: "black-translucent",
+    statusBarStyle: "default",
   },
   icons: {
     icon: `${base}/icon.svg`,
@@ -41,7 +42,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#05070d",
+  themeColor: "#eee3c8",
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
@@ -51,7 +52,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${outfit.variable} ${bebas.variable} ${jetbrains.variable} h-dvh overflow-hidden antialiased`}
+      className={`${sans.variable} ${display.variable} ${mono.variable} h-dvh overflow-hidden antialiased`}
     >
       <body className="h-dvh overflow-hidden">
         <GymProvider>

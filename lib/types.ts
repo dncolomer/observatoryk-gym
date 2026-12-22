@@ -35,6 +35,13 @@ export const RPE_LABELS: Record<Rpe, string> = {
   5: "Max",
 };
 
+export const LIFT_ART: Record<LiftId, string> = {
+  systems: "/cards/systems-tracing.jpg",
+  decomposition: "/cards/decomposition.jpg",
+  rebuild: "/cards/first-principles.jpg",
+  fermi: "/cards/fermi-estimation.jpg",
+};
+
 export const LIFT_META: Record<
   LiftId,
   {

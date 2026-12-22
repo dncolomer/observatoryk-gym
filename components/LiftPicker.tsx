@@ -6,9 +6,10 @@ import { DECOMPOSITIONS } from "@/lib/exercises/decomposition";
 import { FERMIS } from "@/lib/exercises/fermi";
 import { REBUILDS } from "@/lib/exercises/rebuild";
 import { SYSTEMS } from "@/lib/exercises/systems";
+import { LiftArt } from "@/components/LiftArt";
 import { MusicToggle } from "@/components/MusicToggle";
 import { Screen } from "@/components/Screen";
-import { withBase } from "@/lib/paths";
+import { withBasePath } from "@/lib/paths";
 import { LIFT_META, type LiftId } from "@/lib/types";
 
 const CATALOG: Record<
@@ -47,33 +48,34 @@ export function LiftPicker({ lift }: { lift: LiftId }) {
     <Screen>
       <div className="flex shrink-0 items-center justify-between">
         <Link
-          href={withBase("/")}
-          className="font-mono text-[11px] uppercase tracking-[0.2em] text-muted"
+          href={withBasePath("/")}
+          className="font-mono text-[11px] uppercase tracking-[0.16em] text-muted"
         >
           ← Floor
         </Link>
         <MusicToggle compact />
       </div>
-      <h1 className="mt-2 shrink-0 font-display text-4xl leading-none tracking-wide">
-        {meta.name}
-      </h1>
-      <p className="mt-1 shrink-0 text-sm text-plasma">{meta.muscle}</p>
-      <p className="mt-1 shrink-0 text-sm text-muted">{meta.blurb}</p>
+      <h1 className="mt-1 shrink-0 font-display text-3xl leading-none text-char">{meta.name}</h1>
+      <p className="mt-0.5 shrink-0 font-mono text-[11px] uppercase tracking-[0.14em] text-steel">
+        {meta.muscle}
+      </p>
+      <p className="mt-0.5 shrink-0 text-sm text-muted">{meta.blurb}</p>
 
-      <div className="mt-3 flex min-h-0 flex-1 flex-col">
-        <p className="text-center font-mono text-[11px] uppercase tracking-[0.2em] text-muted">
+      <div className="mt-2 flex min-h-0 flex-1 flex-col">
+        <p className="text-center font-mono text-[11px] uppercase tracking-[0.16em] text-muted">
           {String(i + 1).padStart(2, "0")} / {String(items.length).padStart(2, "0")}
         </p>
-        <div className="card-neon mt-2 flex min-h-0 flex-1 flex-col justify-center rounded-2xl px-4 py-4">
-          <div className="font-display text-4xl leading-none tracking-wide">
-            {item.title}
+        <div className="card-ink mt-2 flex min-h-0 flex-1 flex-col overflow-hidden">
+          <LiftArt lift={lift} className="h-[7.5rem] w-full shrink-0" />
+          <div className="flex min-h-0 flex-1 flex-col justify-center px-3 py-2">
+            <div className="font-display text-3xl leading-none text-char">{item.title}</div>
+            <div className="mt-1 text-sm text-muted">{item.setting}</div>
           </div>
-          <div className="mt-2 text-sm text-muted">{item.setting}</div>
         </div>
-        <div className="mt-3 flex shrink-0 items-center gap-2">
+        <div className="mt-2 flex shrink-0 items-center gap-2">
           <button
             type="button"
-            className="grid h-12 w-12 place-items-center rounded-full border border-white/20 text-xl disabled:opacity-30"
+            className="chip grid h-11 w-11 place-items-center text-xl disabled:opacity-30"
             aria-label="Previous"
             disabled={i === 0}
             onClick={() => setI((n) => Math.max(0, n - 1))}
@@ -81,14 +83,14 @@ export function LiftPicker({ lift }: { lift: LiftId }) {
             ‹
           </button>
           <Link
-            href={withBase(`/lift/${lift}/${item.id}`)}
-            className="btn-solar flex h-12 flex-1 items-center justify-center rounded-full font-display text-2xl tracking-wide"
+            href={withBasePath(`/lift/${lift}/${item.id}`)}
+            className="btn-stamp flex h-11 flex-1 items-center justify-center font-display text-2xl"
           >
             Train this
           </Link>
           <button
             type="button"
-            className="grid h-12 w-12 place-items-center rounded-full border border-white/20 text-xl disabled:opacity-30"
+            className="chip grid h-11 w-11 place-items-center text-xl disabled:opacity-30"
             aria-label="Next"
             disabled={i === items.length - 1}
             onClick={() => setI((n) => Math.min(items.length - 1, n + 1))}

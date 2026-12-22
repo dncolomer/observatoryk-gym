@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useMemo } from "react";
 import { gymAudio } from "@/lib/audio";
 import type { VoiceStatus } from "@/lib/useThinkOutLoud";
 
@@ -10,7 +10,6 @@ export function VoiceOrb({
   speaking,
   status,
   prompt,
-  compact = false,
 }: {
   bands: number[];
   level: number;
@@ -23,58 +22,70 @@ export function VoiceOrb({
   useEffect(() => {
     gymAudio.setDuck(live && speaking);
   }, [live, speaking]);
-  const box = compact ? "h-[4.6rem] w-[4.6rem]" : "h-28 w-28";
+
+  const d = useMemo(() => {
+    const n = Math.max(2, bands.length);
+    const amp = live ? (speaking ? 1 : 0.28) * (0.35 + level * 1.4) : 0.08;
+    return bands
+      .map((b, i) => {
+        const x = (i / (n - 1)) * 200;
+        const y = 28 - b * 22 * amp;
+        return `${i === 0 ? "M" : "L"} ${x.toFixed(1)} ${y.toFixed(1)}`;
+      })
+      .join(" ");
+  }, [bands, live, speaking, level]);
+
+  const needle = 8 + level * 40 * (speaking ? 1 : 0.25);
+
   return (
-    <div className="relative mx-auto w-full shrink-0">
-      <div className={`relative mx-auto ${box}`}>
-        <div
-          className="absolute inset-0 rounded-full"
-          style={{
-            background: `conic-gradient(from 0deg, #19d7ff, #0077ff, #ffb000, #ff6a00, #19d7ff)`,
-            transform: `scale(${1 + level * 0.18})`,
-            filter: `blur(8px) saturate(${1 + level})`,
-            opacity: live ? 0.85 : 0.25,
-          }}
-        />
-        <svg viewBox="0 0 200 200" className="relative h-full w-full">
-          <circle
-            cx="100"
-            cy="100"
-            r="78"
+    <div className="w-full shrink-0">
+      <div className="card-ink relative h-14 overflow-hidden">
+        <svg viewBox="0 0 200 56" className="h-full w-full" preserveAspectRatio="none">
+          {Array.from({ length: 7 }).map((_, i) => (
+            <line
+              key={`h${i}`}
+              x1="0"
+              x2="200"
+              y1={8 * i}
+              y2={8 * i}
+              stroke="#385967"
+              strokeOpacity="0.18"
+              strokeWidth="0.6"
+            />
+          ))}
+          {Array.from({ length: 11 }).map((_, i) => (
+            <line
+              key={`v${i}`}
+              y1="0"
+              y2="56"
+              x1={i * 20}
+              x2={i * 20}
+              stroke="#385967"
+              strokeOpacity="0.16"
+              strokeWidth="0.6"
+            />
+          ))}
+          <path
+            d={d}
             fill="none"
-            stroke="#19d7ff"
-            strokeWidth="2"
-            opacity="0.35"
+            stroke="#a84815"
+            strokeWidth="1.8"
+            strokeLinejoin="round"
+            strokeLinecap="round"
           />
-          <circle
-            cx="100"
-            cy="100"
-            r={62 + level * 16}
-            fill="none"
-            stroke="#ffb000"
-            strokeWidth="3"
-            className={speaking ? "pulse-ring" : ""}
+          <line
+            x1="188"
+            y1="50"
+            x2="188"
+            y2={50 - needle}
+            stroke="#1b648d"
+            strokeWidth="2.2"
+            strokeLinecap="round"
           />
-          {bands.map((b, i) => {
-            const a = (i / bands.length) * Math.PI * 2 - Math.PI / 2;
-            const inner = 48;
-            const outer = inner + 8 + b * 36;
-            return (
-              <line
-                key={i}
-                x1={100 + Math.cos(a) * inner}
-                y1={100 + Math.sin(a) * inner}
-                x2={100 + Math.cos(a) * outer}
-                y2={100 + Math.sin(a) * outer}
-                stroke={i % 2 ? "#ffb000" : "#19d7ff"}
-                strokeWidth="3"
-                strokeLinecap="round"
-              />
-            );
-          })}
+          <circle cx="188" cy="50" r="2.4" fill="#203343" />
         </svg>
       </div>
-      <p className="mt-0.5 text-center font-display text-lg leading-none tracking-[0.12em] text-amber glow-amber">
+      <p className="mt-0.5 text-center font-mono text-[10px] uppercase tracking-[0.16em] text-rust">
         {status === "quiet"
           ? "Quiet mode"
           : status === "denied"
@@ -88,9 +99,7 @@ export function VoiceOrb({
                   : "Think out loud"}
       </p>
       {prompt && live && (
-        <p className="text-center text-[11px] text-plasma glow-plasma">
-          Keep talking it through
-        </p>
+        <p className="text-center font-mono text-[10px] text-steel">Keep talking it through</p>
       )}
     </div>
   );

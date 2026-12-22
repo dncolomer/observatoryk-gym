@@ -100,7 +100,7 @@ function Shell({
       {stage === "work" && (
         <button
           type="button"
-          className="btn-solar mt-2 min-h-11 w-full shrink-0 rounded-full font-display text-xl"
+          className="btn-stamp mt-2 min-h-11 w-full shrink-0 font-display text-xl"
           onClick={() => {
             voice.stopAndFinalize();
             onCommit();
@@ -112,7 +112,7 @@ function Shell({
       {stage === "review" && !celebrate && (
         <button
           type="button"
-          className="btn-solar mt-2 min-h-11 w-full shrink-0 rounded-full font-display text-xl"
+          className="btn-stamp mt-2 min-h-11 w-full shrink-0 font-display text-xl"
           onClick={() => setCelebrate(true)}
         >
           Rate the set
@@ -192,10 +192,8 @@ export function DecompositionWorkout({
                   setStep(i);
                   setDraft("");
                 }}
-                className={`flex-1 rounded-full border px-1 py-1 text-[10px] uppercase tracking-wide ${
-                  step === i
-                    ? "border-amber text-amber-hot"
-                    : "border-white/15 text-muted"
+                className={`flex-1 px-1 py-1 font-mono text-[10px] uppercase tracking-wide ${
+                  step === i ? "chip-on" : "chip"
                 }`}
               >
                 {label}
@@ -206,7 +204,7 @@ export function DecompositionWorkout({
             {lists[step].map((it, i) => (
               <li
                 key={`${it}-${i}`}
-                className="flex items-center justify-between gap-2 rounded-xl border border-white/10 bg-black/30 px-3 py-1.5 text-sm"
+                className="chip flex items-center justify-between gap-2 px-3 py-1.5 text-sm"
               >
                 <span className="truncate">{it}</span>
                 <button
@@ -230,17 +228,17 @@ export function DecompositionWorkout({
             <input
               value={draft}
               onChange={(e) => setDraft(e.target.value)}
-              className="min-h-10 flex-1 rounded-xl border border-white/15 bg-black/40 px-3 text-sm outline-none focus:border-plasma"
+              className="input-ink min-h-10 flex-1 px-3 text-sm"
               placeholder={`Add ${DECOMP_STEPS[step].toLowerCase()}`}
             />
-            <button type="submit" className="rounded-xl border border-amber px-3 text-amber">
+            <button type="submit" className="chip-on px-3">
               Add
             </button>
           </form>
         </>
       ) : (
-        <div className="mt-2 min-h-0 flex-1 overflow-hidden rounded-2xl border border-plasma/30 p-3">
-          <p className="font-display text-xl text-plasma">Quick check</p>
+        <div className="card-ink mt-2 min-h-0 flex-1 overflow-hidden p-3">
+          <p className="font-display text-xl text-steel">Quick check</p>
           <RefList title="Parts" items={ex.reference.parts} />
           <RefList title="Limits" items={ex.reference.constraints} />
           <RefList title="What could go wrong" items={ex.reference.failures} />
@@ -253,8 +251,8 @@ export function DecompositionWorkout({
 function RefList({ title, items }: { title: string; items: string[] }) {
   return (
     <div className="mt-1">
-      <h4 className="text-[11px] uppercase tracking-wider text-amber">{title}</h4>
-      <p className="text-xs leading-snug text-white/80">{items.slice(0, 3).join(" · ")}</p>
+      <h4 className="font-mono text-[11px] uppercase tracking-wider text-rust">{title}</h4>
+      <p className="text-xs leading-snug text-char">{items.slice(0, 3).join(" · ")}</p>
     </div>
   );
 }
@@ -287,7 +285,7 @@ export function RebuildWorkout({
           value={slate}
           onChange={(e) => setSlate(e.target.value)}
           placeholder="Notes if you want them. Talking is the lift."
-          className="mt-2 min-h-0 w-full flex-1 resize-none rounded-2xl border border-amber/30 bg-black/50 p-3 font-mono text-sm outline-none focus:border-amber"
+          className="input-ink mt-2 min-h-0 w-full flex-1 resize-none p-3 font-mono text-sm"
         />
       ) : (
         <>
@@ -295,8 +293,8 @@ export function RebuildWorkout({
             <button
               type="button"
               onClick={() => setPane("yours")}
-              className={`flex-1 rounded-full border py-1 text-[11px] uppercase ${
-                pane === "yours" ? "border-amber text-amber" : "border-white/15 text-muted"
+              className={`flex-1 py-1 font-mono text-[11px] uppercase ${
+                pane === "yours" ? "chip-on" : "chip"
               }`}
             >
               Yours
@@ -304,18 +302,18 @@ export function RebuildWorkout({
             <button
               type="button"
               onClick={() => setPane("ref")}
-              className={`flex-1 rounded-full border py-1 text-[11px] uppercase ${
-                pane === "ref" ? "border-plasma text-plasma" : "border-white/15 text-muted"
+              className={`flex-1 py-1 font-mono text-[11px] uppercase ${
+                pane === "ref" ? "chip-on" : "chip"
               }`}
             >
               Reference
             </button>
           </div>
-          <div className="mt-2 min-h-0 flex-1 overflow-hidden rounded-2xl border border-white/10 p-3">
+          <div className="card-ink mt-2 min-h-0 flex-1 overflow-hidden p-3">
             {pane === "yours" ? (
-              <p className="text-sm leading-snug text-white/80">{slate || "(you talked it through)"}</p>
+              <p className="text-sm leading-snug text-char">{slate || "(you talked it through)"}</p>
             ) : (
-              <ul className="space-y-2 text-sm leading-snug text-white/85">
+              <ul className="space-y-2 text-sm leading-snug text-char">
                 {ex.reference.map((b) => (
                   <li key={b}>· {b}</li>
                 ))}
@@ -371,7 +369,7 @@ export function FermiWorkout({
                 <input
                   value={val}
                   onChange={(e) => set(e.target.value)}
-                  className="mt-0.5 min-h-9 w-full rounded-xl border border-white/15 bg-black/50 px-2 py-1 font-mono text-sm text-white outline-none focus:border-plasma"
+                  className="input-ink mt-0.5 min-h-9 w-full px-2 py-1 font-mono text-sm"
                 />
               </label>
             ))}
@@ -389,16 +387,16 @@ export function FermiWorkout({
                 <input
                   value={val}
                   onChange={(e) => set(e.target.value)}
-                  className="mt-0.5 w-full rounded-xl border border-amber/40 bg-black/50 px-2 py-1.5 font-mono text-sm text-amber outline-none"
+                  className="input-ink mt-0.5 w-full px-2 py-1.5 font-mono text-sm text-rust"
                 />
               </label>
             ))}
           </div>
         </>
       ) : (
-        <div className="mt-2 min-h-0 flex-1 overflow-hidden rounded-2xl border border-plasma/30 p-3">
-          <p className="font-display text-2xl leading-none text-plasma">{ex.benchmarkLabel}</p>
-          <ul className="mt-2 space-y-1 text-sm leading-snug text-white/80">
+        <div className="card-ink mt-2 min-h-0 flex-1 overflow-hidden p-3">
+          <p className="font-display text-2xl leading-none text-steel">{ex.benchmarkLabel}</p>
+          <ul className="mt-2 space-y-1 text-sm leading-snug text-char">
             {ex.chain.map((c) => (
               <li key={c}>· {c}</li>
             ))}

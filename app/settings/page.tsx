@@ -6,7 +6,7 @@ import { Screen } from "@/components/Screen";
 import { useRef, useState } from "react";
 import { useGym } from "@/components/GymProvider";
 import { clearLog, exportLogJson } from "@/lib/storage";
-import { withBase } from "@/lib/paths";
+import { withBasePath } from "@/lib/paths";
 
 export default function SettingsPage() {
   const { replace, importJson } = useGym();
@@ -17,15 +17,15 @@ export default function SettingsPage() {
     <Screen>
       <div className="flex shrink-0 items-center justify-between">
         <Link
-          href={withBase("/")}
-          className="font-mono text-[11px] uppercase tracking-[0.2em] text-muted"
+          href={withBasePath("/")}
+          className="font-mono text-[11px] uppercase tracking-[0.16em] text-muted"
         >
           ← Floor
         </Link>
         <MusicToggle compact />
       </div>
-      <h1 className="mt-2 shrink-0 font-display text-4xl leading-none">Settings</h1>
-      <p className="mt-2 shrink-0 rounded-2xl border border-plasma/40 px-3 py-2 font-mono text-[10px] uppercase tracking-[0.14em] text-plasma">
+      <h1 className="mt-2 shrink-0 font-display text-3xl leading-none">Settings</h1>
+      <p className="chip mt-2 shrink-0 px-3 py-2 font-mono text-[10px] uppercase tracking-[0.12em] text-steel">
         Local-only · 0 bytes leave this device
       </p>
       <p className="mt-2 shrink-0 text-sm leading-snug text-muted">
@@ -34,7 +34,7 @@ export default function SettingsPage() {
       <div className="mt-3 flex min-h-0 flex-1 flex-col justify-center gap-2">
         <button
           type="button"
-          className="card-neon w-full rounded-2xl px-4 py-3 text-left"
+          className="card-ink w-full px-4 py-3 text-left"
           onClick={() => {
             const blob = new Blob([exportLogJson()], { type: "application/json" });
             const url = URL.createObjectURL(blob);
@@ -50,7 +50,7 @@ export default function SettingsPage() {
         </button>
         <button
           type="button"
-          className="card-neon w-full rounded-2xl px-4 py-3 text-left"
+          className="card-ink w-full px-4 py-3 text-left"
           onClick={() => fileRef.current?.click()}
         >
           Import JSON backup
@@ -73,7 +73,7 @@ export default function SettingsPage() {
         />
         <button
           type="button"
-          className="w-full rounded-2xl border border-danger/40 px-4 py-3 text-left text-danger"
+          className="w-full border-2 border-rust px-4 py-3 text-left text-rust"
           onClick={() => {
             if (confirm("Wipe the local log on this device?")) {
               replace(clearLog());
@@ -84,7 +84,7 @@ export default function SettingsPage() {
           Wipe local log
         </button>
       </div>
-      {msg && <p className="mt-2 shrink-0 text-sm text-amber">{msg}</p>}
+      {msg && <p className="mt-2 shrink-0 text-sm text-rust">{msg}</p>}
       <p className="mt-2 shrink-0 text-[11px] leading-snug text-muted">
         Voice stays in RAM for the current set. The log lives in localStorage. Quiet
         mode is for when you cannot speak.

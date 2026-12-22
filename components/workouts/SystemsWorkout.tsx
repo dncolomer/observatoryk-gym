@@ -84,14 +84,14 @@ export function SystemsWorkout({
       {phase === "trace" && (
         <>
           <p className="mt-1 shrink-0 text-center text-xs text-muted">{ex.brief}</p>
-          <ul className="mt-1 shrink-0 space-y-0.5 text-[11px] leading-tight text-white/70">
+          <ul className="mt-1 shrink-0 space-y-0.5 text-[11px] leading-tight text-char/80">
             {ex.rules.map((r) => (
               <li key={r}>· {r}</li>
             ))}
           </ul>
         </>
       )}
-      <p className="mt-1 shrink-0 text-center font-mono text-[10px] uppercase tracking-[0.18em] text-plasma">
+      <p className="mt-1 shrink-0 text-center font-mono text-[10px] uppercase tracking-[0.16em] text-steel">
         {phase === "trace"
           ? "Predict t+2"
           : phase === "run"
@@ -99,9 +99,9 @@ export function SystemsWorkout({
             : "Inspect"}
       </p>
       {phase === "run" && tick === 2 ? (
-        <div className="mt-1 min-h-0 flex-1 overflow-hidden rounded-xl border border-white/10">
+        <div className="card-ink mt-1 min-h-0 flex-1 overflow-hidden">
           <table className="w-full text-left text-[11px]">
-            <thead className="bg-white/5 font-mono uppercase tracking-wider text-muted">
+            <thead className="bg-vellum font-mono uppercase tracking-wider text-muted">
               <tr>
                 <th className="px-2 py-1">Node</th>
                 <th>Yours</th>
@@ -110,12 +110,12 @@ export function SystemsWorkout({
             </thead>
             <tbody>
               {ex.predict.map((id) => (
-                <tr key={id} className="border-t border-white/10">
+                <tr key={id} className="border-t border-ink/20">
                   <td className="px-2 py-1">{ex.nodes.find((n) => n.id === id)?.label}</td>
                   <td className="font-mono">{predict[id]}</td>
                   <td
                     className={`font-mono ${
-                      predict[id] === actualT2[id] ? "text-ok" : "text-amber"
+                      predict[id] === actualT2[id] ? "text-steel" : "text-rust"
                     }`}
                   >
                     {actualT2[id]}
@@ -155,7 +155,7 @@ export function SystemsWorkout({
       {phase === "trace" ? (
         <button
           type="button"
-          className="btn-solar mt-2 min-h-11 w-full shrink-0 rounded-full font-display text-xl tracking-wide"
+          className="btn-stamp mt-2 min-h-11 w-full shrink-0 font-display text-xl"
           onClick={() => {
             setPhase("run");
             setTick(0);
@@ -166,7 +166,7 @@ export function SystemsWorkout({
       ) : (
         <button
           type="button"
-          className="btn-solar mt-2 min-h-11 w-full shrink-0 rounded-full font-display text-xl tracking-wide"
+          className="btn-stamp mt-2 min-h-11 w-full shrink-0 font-display text-xl disabled:opacity-40"
           disabled={tick < 2}
           onClick={() => {
             voice.stopAndFinalize();

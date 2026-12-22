@@ -1,49 +1,65 @@
 @import "tailwindcss";
 
 :root {
-  --ink: #05070d;
-  --panel: #070b14;
-  --line: #1c3a55;
-  --amber: #ffb000;
-  --amber-hot: #ffd56a;
-  --plasma: #19d7ff;
-  --plasma-deep: #0077ff;
-  --text: #f4f7ff;
-  --muted: #8aa0c0;
-  --ok: #3dffb0;
-  --danger: #ff5d7a;
+  --paper: #eee3c8;
+  --paper-hot: #f5eedc;
+  --vellum: #e5d8b8;
+  --ink: #203343;
+  --char: #212122;
+  --rust: #a84815;
+  --rust-hot: #ba4711;
+  --steel: #1b648d;
+  --steel-deep: #1c559a;
+  --grid: rgba(56, 89, 103, 0.16);
+  --muted: #4d6876;
+  --ok: #1b648d;
+  --danger: #a84815;
+  --amber: #a84815;
+  --amber-hot: #ba4711;
+  --plasma: #1b648d;
+  --text: #212122;
 }
 
 @theme inline {
+  --color-paper: var(--paper);
+  --color-paper-hot: var(--paper-hot);
+  --color-vellum: var(--vellum);
   --color-ink: var(--ink);
-  --color-panel: var(--panel);
-  --color-line: var(--line);
+  --color-char: var(--char);
+  --color-rust: var(--rust);
+  --color-rust-hot: var(--rust-hot);
+  --color-steel: var(--steel);
+  --color-muted: var(--muted);
+  --color-ok: var(--ok);
+  --color-danger: var(--danger);
   --color-amber: var(--amber);
   --color-amber-hot: var(--amber-hot);
   --color-plasma: var(--plasma);
   --color-text: var(--text);
-  --color-muted: var(--muted);
-  --font-sans: var(--font-outfit);
-  --font-display: var(--font-bebas);
-  --font-mono: var(--font-jetbrains);
+  --font-sans: var(--font-sans-body);
+  --font-display: var(--font-display);
+  --font-mono: var(--font-mono);
 }
 
 html,
 body {
-  background: var(--ink);
-  color: var(--text);
   height: 100dvh;
   max-height: 100dvh;
   overflow: hidden;
+  color: var(--char);
+  background-color: var(--paper);
 }
 
 body {
-  font-family: var(--font-outfit), ui-sans-serif, system-ui, sans-serif;
-  background:
-    radial-gradient(1200px 700px at 50% -10%, #123055 0%, transparent 55%),
-    radial-gradient(800px 500px at 110% 20%, #3a1a00 0%, transparent 50%),
-    radial-gradient(600px 400px at -10% 80%, #002a44 0%, transparent 50%),
-    var(--ink);
+  font-family: var(--font-sans-body), ui-sans-serif, system-ui, sans-serif;
+  background-image:
+    radial-gradient(var(--grid) 0.7px, transparent 0.8px),
+    linear-gradient(90deg, transparent 23px, rgba(56, 89, 103, 0.1) 24px, transparent 25px),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.09'/%3E%3C/svg%3E");
+  background-size:
+    12px 12px,
+    100% 100%,
+    140px 140px;
 }
 
 * {
@@ -51,145 +67,78 @@ body {
 }
 
 .font-display {
-  font-family: var(--font-bebas), Impact, sans-serif;
-  letter-spacing: 0.04em;
+  font-family: var(--font-display), Georgia, "Times New Roman", serif;
+  letter-spacing: -0.02em;
+  font-weight: 600;
 }
 
 .font-mono {
-  font-family: var(--font-jetbrains), ui-monospace, monospace;
+  font-family: var(--font-mono), ui-monospace, monospace;
 }
 
-.glow-amber {
-  text-shadow:
-    0 0 18px rgba(255, 176, 0, 0.7),
-    0 0 42px rgba(255, 176, 0, 0.35);
+.card-ink {
+  background: var(--vellum);
+  border: 2px solid var(--ink);
+  box-shadow: 2px 3px 0 var(--ink);
 }
 
-.glow-plasma {
-  text-shadow:
-    0 0 14px rgba(25, 215, 255, 0.75),
-    0 0 32px rgba(0, 119, 255, 0.4);
+.btn-stamp {
+  background: var(--rust);
+  color: var(--paper-hot);
+  border: 2px solid var(--ink);
+  box-shadow: 2px 3px 0 var(--ink);
 }
 
-.card-neon {
-  background: linear-gradient(180deg, rgba(10, 20, 36, 0.92), rgba(5, 10, 18, 0.96));
-  border: 1.5px solid rgba(25, 215, 255, 0.45);
-  box-shadow:
-    0 0 0 1px rgba(0, 0, 0, 0.5),
-    0 0 24px rgba(25, 215, 255, 0.18),
-    inset 0 0 24px rgba(25, 215, 255, 0.05);
+.btn-stamp:active {
+  transform: translate(1px, 1px);
+  box-shadow: 1px 1px 0 var(--ink);
 }
 
-.card-neon-amber {
-  border-color: rgba(255, 176, 0, 0.55);
-  box-shadow:
-    0 0 0 1px rgba(0, 0, 0, 0.5),
-    0 0 24px rgba(255, 176, 0, 0.2),
-    inset 0 0 24px rgba(255, 176, 0, 0.05);
+.chip {
+  border: 1.5px solid var(--ink);
+  background: var(--paper-hot);
+  color: var(--ink);
 }
 
-.btn-solar {
-  background: linear-gradient(180deg, #ffd56a 0%, #ffb000 40%, #ff8a00 100%);
-  color: #140c00;
-  box-shadow:
-    0 8px 28px rgba(255, 150, 0, 0.45),
-    0 0 40px rgba(255, 176, 0, 0.35),
-    inset 0 1px 0 rgba(255, 255, 220, 0.7);
+.chip-on {
+  background: var(--rust);
+  color: var(--paper-hot);
+  border-color: var(--ink);
+  box-shadow: 2px 2px 0 var(--ink);
 }
 
-.btn-solar:active {
-  transform: translateY(1px) scale(0.99);
+.input-ink {
+  border: 1.5px solid var(--ink);
+  background: var(--paper-hot);
+  color: var(--char);
+  outline: none;
 }
 
-@keyframes spin-slow {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(360deg);
-  }
+.input-ink:focus {
+  border-color: var(--steel);
 }
 
-@keyframes spin-rev {
-  from {
-    transform: rotate(360deg);
-  }
-  to {
-    transform: rotate(0deg);
-  }
+.stamp-burst {
+  animation: stamp-in 0.42s cubic-bezier(0.2, 1.4, 0.3, 1) both;
 }
 
-@keyframes pulse-ring {
-  0%,
-  100% {
-    opacity: 0.55;
-    filter: drop-shadow(0 0 6px #19d7ff);
-  }
-  50% {
-    opacity: 1;
-    filter: drop-shadow(0 0 16px #ffb000);
-  }
-}
-
-@keyframes burst {
+@keyframes stamp-in {
   0% {
-    transform: scale(0.4);
+    transform: scale(1.35) rotate(-8deg);
     opacity: 0;
   }
-  40% {
+  55% {
+    transform: scale(0.96) rotate(3deg);
     opacity: 1;
   }
   100% {
-    transform: scale(1);
+    transform: scale(1) rotate(-4deg);
     opacity: 1;
   }
 }
 
-@keyframes rays {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-@keyframes floaty {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-6px);
-  }
-}
-
-.spin-slow {
-  animation: spin-slow 22s linear infinite;
-}
-
-.spin-rev {
-  animation: spin-rev 16s linear infinite;
-}
-
-.pulse-ring {
-  animation: pulse-ring 2.4s ease-in-out infinite;
-}
-
-.burst-in {
-  animation: burst 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-
-.ray-spin {
-  animation: rays 28s linear infinite;
-}
-
-.floaty {
-  animation: floaty 4.5s ease-in-out infinite;
-}
-
-.safe-bottom {
-  padding-bottom: calc(1.25rem + env(safe-area-inset-bottom));
+.needle-jump {
+  transform-origin: 50% 90%;
 }
 
 input,
