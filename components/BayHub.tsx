@@ -1,82 +1,47 @@
 export function BayHub({
-  size = 160,
   minutes = 0,
+  count = 0,
 }: {
-  size?: number;
   minutes?: number;
+  count?: number;
 }) {
-  const cap = 60;
-  const t = Math.min(1, minutes / cap);
-  const start = -210;
-  const sweep = 240;
-  const angle = start + t * sweep;
-  const rad = ((angle - 90) * Math.PI) / 180;
-  const cx = 100;
-  const cy = 108;
-  const r = 62;
-  const nx = cx + Math.cos(rad) * (r - 8);
-  const ny = cy + Math.sin(rad) * (r - 8);
+  const goal = 60;
+  const pct = Math.min(100, Math.round((minutes / goal) * 100));
+  const ticks = 12;
+  const activeTicks = Math.min(ticks, Math.round((minutes / goal) * ticks));
 
   return (
-    <div
-      className="relative mx-auto shrink-0"
-      style={{ width: size, height: size }}
-      aria-hidden
-    >
-      <svg viewBox="0 0 200 200" className="h-full w-full">
-        <circle
-          cx={cx}
-          cy={cy}
-          r="78"
-          fill="#f5eedc"
-          stroke="#203343"
-          strokeWidth="2.4"
-        />
-        <circle
-          cx={cx}
-          cy={cy}
-          r="68"
-          fill="none"
-          stroke="#203343"
-          strokeWidth="1.2"
-          strokeDasharray="2 5"
-          opacity="0.45"
-        />
-        {Array.from({ length: 13 }).map((_, i) => {
-          const a = start + (i / 12) * sweep;
-          const rr = ((a - 90) * Math.PI) / 180;
-          const inner = i % 3 === 0 ? 50 : 56;
-          return (
-            <line
-              key={i}
-              x1={cx + Math.cos(rr) * inner}
-              y1={cy + Math.sin(rr) * inner}
-              x2={cx + Math.cos(rr) * 64}
-              y2={cy + Math.sin(rr) * 64}
-              stroke="#203343"
-              strokeWidth={i % 3 === 0 ? 2 : 1}
-            />
-          );
-        })}
-        <path
-          d={`M ${cx} ${cy} L ${nx} ${ny}`}
-          stroke="#a84815"
-          strokeWidth="3.2"
-          strokeLinecap="round"
-        />
-        <circle cx={cx} cy={cy} r="6" fill="#a84815" stroke="#203343" strokeWidth="1.4" />
-        <circle cx={cx} cy={cy} r="2.2" fill="#f5eedc" />
-      </svg>
-      <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center pt-3 text-center">
-        <div className="font-display text-[2.35rem] leading-none text-char">
-          {minutes}
-          <span className="ml-0.5 font-mono text-[0.7rem] uppercase tracking-[0.14em] text-rust">
-            min
+    <div className="surface-card flex shrink-0 items-center justify-between gap-4 px-4 py-3">
+      <div className="min-w-0">
+        <div className="flex items-baseline gap-2">
+          <span className="font-mono text-2xl font-semibold leading-none tracking-tight text-ink tabular-nums sm:text-[26px]">
+            {minutes}
+          </span>
+          <span className="font-mono text-xs font-medium uppercase tracking-[0.12em] text-accent">
+            min this week
           </span>
         </div>
-        <div className="mt-0.5 max-w-[7.5rem] font-mono text-[8px] uppercase tracking-[0.14em] text-muted">
-          Unassisted this week
-        </div>
+        <p className="mt-1 truncate text-[13px] leading-snug text-secondary">
+          {count === 0
+            ? "Unassisted thinking · 0 reps"
+            : `${count} ${count === 1 ? "rep" : "reps"} logged · ${pct}% of 60m goal`}
+        </p>
+      </div>
+
+      <div
+        className="flex shrink-0 items-center gap-[3px]"
+        aria-label={`${minutes} of ${goal} weekly minutes`}
+      >
+        {Array.from({ length: ticks }).map((_, i) => (
+          <span
+            key={i}
+            className={`h-5 w-[4px] rounded-[1px] transition-colors ${
+              i < activeTicks
+                ? "bg-accent"
+                : "bg-[rgba(157,217,255,0.14)]"
+            }`}
+          />
+        ))}
       </div>
     </div>
   );

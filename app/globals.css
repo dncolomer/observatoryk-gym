@@ -1,43 +1,33 @@
 @import "tailwindcss";
 
 :root {
-  --paper: #eee3c8;
-  --paper-hot: #f5eedc;
-  --vellum: #e5d8b8;
-  --ink: #203343;
-  --char: #212122;
-  --rust: #a84815;
-  --rust-hot: #ba4711;
-  --steel: #1b648d;
-  --steel-deep: #1c559a;
-  --grid: rgba(56, 89, 103, 0.16);
-  --muted: #4d6876;
-  --ok: #1b648d;
-  --danger: #a84815;
-  --amber: #a84815;
-  --amber-hot: #ba4711;
-  --plasma: #1b648d;
-  --text: #212122;
+  --bg-void: #04080f;
+  --bg-surface: #070e18;
+  --bg-card: #0b1523;
+  --bg-card-hover: #102035;
+  --border-hairline: rgba(157, 217, 255, 0.14);
+  --border-subtle: rgba(157, 217, 255, 0.24);
+  --border-active: #64b5ff;
+  --accent-blue: #5aaeff;
+  --accent-ice: #9dd9ff;
+  --text-primary: #f0f6ff;
+  --text-secondary: #9bb3cc;
+  --text-muted: #7b96b2;
+  --danger: #f07178;
 }
 
 @theme inline {
-  --color-paper: var(--paper);
-  --color-paper-hot: var(--paper-hot);
-  --color-vellum: var(--vellum);
-  --color-ink: var(--ink);
-  --color-char: var(--char);
-  --color-rust: var(--rust);
-  --color-rust-hot: var(--rust-hot);
-  --color-steel: var(--steel);
-  --color-muted: var(--muted);
-  --color-ok: var(--ok);
+  --color-void: var(--bg-void);
+  --color-surface: var(--bg-surface);
+  --color-card: var(--bg-card);
+  --color-card-hover: var(--bg-card-hover);
+  --color-accent: var(--accent-blue);
+  --color-ice: var(--accent-ice);
+  --color-ink: var(--text-primary);
+  --color-secondary: var(--text-secondary);
+  --color-muted: var(--text-muted);
   --color-danger: var(--danger);
-  --color-amber: var(--amber);
-  --color-amber-hot: var(--amber-hot);
-  --color-plasma: var(--plasma);
-  --color-text: var(--text);
   --font-sans: var(--font-sans-body);
-  --font-display: var(--font-display);
   --font-mono: var(--font-mono);
 }
 
@@ -46,99 +36,129 @@ body {
   height: 100dvh;
   max-height: 100dvh;
   overflow: hidden;
-  color: var(--char);
-  background-color: var(--paper);
+  color: var(--text-primary);
+  background-color: var(--bg-void);
 }
 
 body {
-  font-family: var(--font-sans-body), ui-sans-serif, system-ui, sans-serif;
-  background-image:
-    radial-gradient(var(--grid) 0.7px, transparent 0.8px),
-    linear-gradient(90deg, transparent 23px, rgba(56, 89, 103, 0.1) 24px, transparent 25px),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.09'/%3E%3C/svg%3E");
-  background-size:
-    12px 12px,
-    100% 100%,
-    140px 140px;
+  font-family: var(--font-sans-body), ui-sans-serif, system-ui, -apple-system, sans-serif;
 }
 
 * {
   -webkit-tap-highlight-color: transparent;
 }
 
-.font-display {
-  font-family: var(--font-display), Georgia, "Times New Roman", serif;
-  letter-spacing: -0.02em;
-  font-weight: 600;
-}
-
 .font-mono {
-  font-family: var(--font-mono), ui-monospace, monospace;
+  font-family: var(--font-mono), ui-monospace, SFMono-Regular, monospace;
 }
 
-.card-ink {
-  background: var(--vellum);
-  border: 2px solid var(--ink);
-  box-shadow: 2px 3px 0 var(--ink);
+.surface-card {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-hairline);
+  border-radius: 12px;
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease;
 }
 
-.btn-stamp {
-  background: var(--rust);
-  color: var(--paper-hot);
-  border: 2px solid var(--ink);
-  box-shadow: 2px 3px 0 var(--ink);
+.surface-card-interactive:hover {
+  background-color: var(--bg-card-hover);
+  border-color: rgba(100, 181, 255, 0.38);
 }
 
-.btn-stamp:active {
-  transform: translate(1px, 1px);
-  box-shadow: 1px 1px 0 var(--ink);
+.surface-card-interactive:active {
+  border-color: var(--border-active);
 }
 
-.chip {
-  border: 1.5px solid var(--ink);
-  background: var(--paper-hot);
-  color: var(--ink);
+.btn-primary {
+  background-color: var(--accent-blue);
+  color: #04080f;
+  font-weight: 600;
+  border-radius: 10px;
+  border: 1px solid rgba(157, 217, 255, 0.35);
+  transition:
+    background-color 150ms ease,
+    transform 100ms ease;
 }
 
-.chip-on {
-  background: var(--rust);
-  color: var(--paper-hot);
-  border-color: var(--ink);
-  box-shadow: 2px 2px 0 var(--ink);
+.btn-primary:hover {
+  background-color: #74bcff;
 }
 
-.input-ink {
-  border: 1.5px solid var(--ink);
-  background: var(--paper-hot);
-  color: var(--char);
+.btn-primary:active {
+  transform: scale(0.99);
+}
+
+.btn-secondary {
+  background-color: var(--bg-card);
+  color: var(--text-primary);
+  font-weight: 500;
+  border: 1px solid var(--border-hairline);
+  border-radius: 10px;
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease;
+}
+
+.btn-secondary:hover {
+  background-color: var(--bg-card-hover);
+  border-color: var(--border-subtle);
+}
+
+.pill {
+  background-color: var(--bg-surface);
+  color: var(--text-secondary);
+  border: 1px solid var(--border-hairline);
+  border-radius: 8px;
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease;
+}
+
+.pill:hover {
+  background-color: var(--bg-card-hover);
+  color: var(--text-primary);
+  border-color: var(--border-subtle);
+}
+
+.pill-active {
+  background-color: rgba(90, 174, 255, 0.14);
+  color: var(--accent-ice);
+  border: 1px solid var(--border-active);
+  border-radius: 8px;
+}
+
+.input-field {
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+  border: 1px solid var(--border-hairline);
+  border-radius: 10px;
   outline: none;
+  transition: border-color 150ms ease;
 }
 
-.input-ink:focus {
-  border-color: var(--steel);
+.input-field::placeholder {
+  color: var(--text-muted);
 }
 
-.stamp-burst {
-  animation: stamp-in 0.42s cubic-bezier(0.2, 1.4, 0.3, 1) both;
+.input-field:focus {
+  border-color: var(--border-active);
 }
 
-@keyframes stamp-in {
+.countdown-pop {
+  animation: countdown-in 0.34s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes countdown-in {
   0% {
-    transform: scale(1.35) rotate(-8deg);
+    transform: scale(0.9);
     opacity: 0;
   }
-  55% {
-    transform: scale(0.96) rotate(3deg);
-    opacity: 1;
-  }
   100% {
-    transform: scale(1) rotate(-4deg);
+    transform: scale(1);
     opacity: 1;
   }
-}
-
-.needle-jump {
-  transform-origin: 50% 90%;
 }
 
 input,

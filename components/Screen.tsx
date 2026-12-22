@@ -7,7 +7,7 @@ export function Screen({
 }) {
   return (
     <div
-      className={`mx-auto flex h-dvh max-h-dvh w-full max-w-lg flex-col overflow-hidden px-3 pt-[max(0.4rem,env(safe-area-inset-top))] pb-[max(0.4rem,env(safe-area-inset-bottom))] ${className}`}
+      className={`mx-auto flex h-dvh max-h-dvh w-full max-w-[680px] flex-col overflow-hidden px-4 pt-[max(0.75rem,env(safe-area-inset-top))] pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:px-6 sm:py-5 ${className}`}
     >
       {children}
     </div>

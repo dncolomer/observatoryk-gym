@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { LiftArt } from "@/components/LiftArt";
+import { LiftBadge } from "@/components/LiftArt";
 import { MusicToggle } from "@/components/MusicToggle";
 import { Screen } from "@/components/Screen";
 import { gymAudio } from "@/lib/audio";
@@ -56,11 +56,17 @@ export function DrillWizard({
 
   if (phase === "count" && count !== null) {
     return (
-      <Screen className="items-center justify-center">
-        <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-muted">{title}</p>
+      <Screen className="items-center justify-center text-center">
+        <LiftBadge lift={lift} size="lg" />
+        <p className="mt-4 font-mono text-sm uppercase tracking-[0.14em] text-secondary">
+          {title}
+        </p>
         <p
-          className={`stamp-burst mt-3 font-display leading-none ${
-            count === "GO" ? "text-8xl text-rust" : "text-[8.5rem] text-ink"
+          key={String(count)}
+          className={`countdown-pop mt-4 font-mono font-semibold leading-none tabular-nums ${
+            count === "GO"
+              ? "text-7xl tracking-tight text-accent sm:text-8xl"
+              : "text-8xl text-ink sm:text-[7.5rem]"
           }`}
         >
           {count}
@@ -71,83 +77,116 @@ export function DrillWizard({
 
   return (
     <Screen>
-      <div className="flex shrink-0 items-center justify-between gap-2">
+      <header className="flex shrink-0 items-center justify-between gap-2">
         <Link
           href={withBasePath(`/lift/${lift}`)}
-          className="font-mono text-[11px] uppercase tracking-[0.16em] text-muted"
+          className="pill inline-flex min-h-9 items-center gap-1.5 px-3 text-sm font-medium text-secondary hover:text-ink"
         >
-          ← Back
+          <span aria-hidden="true">←</span>
+          <span>Back</span>
         </Link>
-        <MusicToggle compact />
+        <div className="flex items-center gap-2.5">
+          <span className="font-mono text-xs text-secondary tabular-nums">
+            Step {phase === "how" ? "1" : "2"} of 2
+          </span>
+          <MusicToggle compact />
+        </div>
+      </header>
+
+      <div className="mt-4 flex shrink-0 items-center gap-3.5">
+        <LiftBadge lift={lift} size="lg" />
+        <div className="min-w-0">
+          <p className="font-mono text-xs uppercase tracking-[0.12em] text-accent">
+            {phase === "how" ? "How it works" : "Quick example"}
+          </p>
+          <h1 className="truncate text-2xl font-semibold leading-tight tracking-[-0.02em] text-ink sm:text-[26px]">
+            {phase === "how" ? meta.name : title}
+          </h1>
+        </div>
       </div>
-      <LiftArt lift={lift} className="mt-2 h-[4.6rem] w-full shrink-0 border-2 border-ink" />
 
       {phase === "how" ? (
         <div className="flex min-h-0 flex-1 flex-col">
-          <p className="mt-2 font-mono text-[10px] uppercase tracking-[0.16em] text-steel">
-            How it works
-          </p>
-          <h1 className="mt-1 font-display text-3xl leading-none text-char">{meta.name}</h1>
-          <p className="mt-3 text-[15px] leading-snug text-char">{meta.how}</p>
-          <p className="mt-2 text-[15px] leading-snug text-steel">{meta.talk}</p>
-          <div className="mt-auto flex flex-col gap-2 pt-3">
+          <div className="flex min-h-0 flex-1 flex-col justify-center py-4">
+            <div className="surface-card flex flex-col gap-4 p-5 sm:p-7">
+              <p className="text-[16px] leading-[1.6] text-ink sm:text-[17px]">
+                {meta.how}
+              </p>
+              <div className="border-t border-[rgba(157,217,255,0.14)] pt-4">
+                <p className="text-[15px] leading-[1.6] text-ice sm:text-[16px]">
+                  {meta.talk}
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div className="flex shrink-0 flex-col gap-2">
             <button
               type="button"
-              className="btn-stamp min-h-11 w-full font-display text-2xl"
+              className="btn-primary min-h-12 w-full text-base sm:min-h-[52px]"
               onClick={() => setPhase("example")}
             >
-              Next
+              Next: Quick example
             </button>
             <button
               type="button"
-              className="text-center text-sm text-muted underline"
+              className="min-h-10 w-full text-center text-sm text-secondary transition-colors hover:text-ink"
               onClick={() => {
                 saveSkipIntro();
                 setPhase("example");
               }}
             >
-              Skip intro
+              Skip this intro next time
             </button>
           </div>
         </div>
       ) : (
         <div className="flex min-h-0 flex-1 flex-col">
-          <p className="mt-2 font-mono text-[10px] uppercase tracking-[0.16em] text-rust">
-            Quick example
-          </p>
-          <h1 className="mt-1 font-display text-3xl leading-none text-char">{title}</h1>
-          <p className="mt-2 text-[15px] leading-snug text-char">{example}</p>
-          <p className="mt-3 font-mono text-[11px] uppercase tracking-[0.16em] text-muted">
-            Duration
-          </p>
-          <div className="mt-2 flex gap-2">
-            {([3, 5, 10] as const).map((m) => (
-              <button
-                key={m}
-                type="button"
-                onClick={() => {
-                  setBound(m);
-                  saveBound(lift, m);
-                }}
-                className={`min-h-10 flex-1 font-display text-xl ${
-                  bound === m ? "chip-on" : "chip"
-                }`}
-              >
-                {m}m
-              </button>
-            ))}
+          <div className="flex min-h-0 flex-1 flex-col justify-center py-4">
+            <div className="surface-card p-5 sm:p-7">
+              <p className="font-mono text-xs uppercase tracking-[0.12em] text-secondary">
+                What a rep looks like
+              </p>
+              <p className="mt-3 text-[16px] leading-[1.6] text-ink sm:text-[17px]">
+                {example}
+              </p>
+            </div>
           </div>
-          <button
-            type="button"
-            className="btn-stamp mt-auto min-h-12 w-full font-display text-3xl"
-            onClick={() => {
-              saveBound(lift, bound);
-              setPhase("count");
-              setCount(3);
-            }}
-          >
-            START
-          </button>
+
+          <div className="shrink-0">
+            <p className="font-mono text-xs uppercase tracking-[0.12em] text-secondary">
+              Session length
+            </p>
+            <div className="mt-2 grid grid-cols-3 gap-2">
+              {([3, 5, 10] as const).map((m) => (
+                <button
+                  key={m}
+                  type="button"
+                  onClick={() => {
+                    setBound(m);
+                    saveBound(lift, m);
+                  }}
+                  className={`min-h-12 font-mono text-[15px] font-medium tabular-nums ${
+                    bound === m ? "pill-active" : "pill"
+                  }`}
+                >
+                  {m} min
+                </button>
+              ))}
+            </div>
+
+            <button
+              type="button"
+              className="btn-primary mt-3 min-h-[52px] w-full text-base sm:mt-4"
+              onClick={() => {
+                saveBound(lift, bound);
+                setPhase("count");
+                setCount(3);
+              }}
+            >
+              Start drill
+            </button>
+          </div>
         </div>
       )}
     </Screen>

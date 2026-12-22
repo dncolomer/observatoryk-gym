@@ -15,28 +15,44 @@ export default function SettingsPage() {
 
   return (
     <Screen>
-      <div className="flex shrink-0 items-center justify-between">
+      <header className="flex shrink-0 items-center justify-between gap-2">
         <Link
           href={withBasePath("/")}
-          className="font-mono text-[11px] uppercase tracking-[0.16em] text-muted"
+          className="pill inline-flex min-h-9 items-center gap-1.5 px-3 text-sm font-medium text-secondary hover:text-ink"
         >
-          ← Floor
+          <span aria-hidden="true">←</span>
+          <span>Home</span>
         </Link>
         <MusicToggle compact />
+      </header>
+
+      <div className="mt-4 shrink-0">
+        <h1 className="text-2xl font-semibold leading-tight tracking-[-0.02em] text-ink">
+          Settings
+        </h1>
+        <div className="surface-card mt-3 flex items-center gap-2.5 px-4 py-3">
+          <span
+            className="h-2 w-2 shrink-0 rounded-full bg-accent"
+            aria-hidden="true"
+          />
+          <p className="font-mono text-xs text-ice">
+            Local-only · 0 bytes leave this device
+          </p>
+        </div>
+        <p className="mt-2.5 text-[15px] leading-relaxed text-secondary">
+          Your drills, notes, and logs stay on this device. Export a JSON backup
+          anytime.
+        </p>
       </div>
-      <h1 className="mt-2 shrink-0 font-display text-3xl leading-none">Settings</h1>
-      <p className="chip mt-2 shrink-0 px-3 py-2 font-mono text-[10px] uppercase tracking-[0.12em] text-steel">
-        Local-only · 0 bytes leave this device
-      </p>
-      <p className="mt-2 shrink-0 text-sm leading-snug text-muted">
-        Private drills on this phone. Nothing here phones home.
-      </p>
-      <div className="mt-3 flex min-h-0 flex-1 flex-col justify-center gap-2">
+
+      <div className="mt-5 flex shrink-0 flex-col gap-2.5">
         <button
           type="button"
-          className="card-ink w-full px-4 py-3 text-left"
+          className="btn-secondary flex min-h-12 w-full items-center justify-between px-4 text-left text-[15px]"
           onClick={() => {
-            const blob = new Blob([exportLogJson()], { type: "application/json" });
+            const blob = new Blob([exportLogJson()], {
+              type: "application/json",
+            });
             const url = URL.createObjectURL(blob);
             const a = document.createElement("a");
             a.href = url;
@@ -46,14 +62,21 @@ export default function SettingsPage() {
             setMsg("Backup downloaded.");
           }}
         >
-          Export JSON backup
+          <span>Export JSON backup</span>
+          <span className="font-mono text-xs text-secondary" aria-hidden="true">
+            ↓
+          </span>
         </button>
+
         <button
           type="button"
-          className="card-ink w-full px-4 py-3 text-left"
+          className="btn-secondary flex min-h-12 w-full items-center justify-between px-4 text-left text-[15px]"
           onClick={() => fileRef.current?.click()}
         >
-          Import JSON backup
+          <span>Import JSON backup</span>
+          <span className="font-mono text-xs text-secondary" aria-hidden="true">
+            ↑
+          </span>
         </button>
         <input
           ref={fileRef}
@@ -71,9 +94,10 @@ export default function SettingsPage() {
             }
           }}
         />
+
         <button
           type="button"
-          className="w-full border-2 border-rust px-4 py-3 text-left text-rust"
+          className="flex min-h-12 w-full items-center justify-between rounded-[10px] border border-danger/40 bg-card px-4 text-left text-[15px] font-medium text-danger transition-colors hover:border-danger/70 hover:bg-card-hover"
           onClick={() => {
             if (confirm("Wipe the local log on this device?")) {
               replace(clearLog());
@@ -81,13 +105,19 @@ export default function SettingsPage() {
             }
           }}
         >
-          Wipe local log
+          <span>Wipe local log</span>
+          <span className="font-mono text-xs" aria-hidden="true">
+            ×
+          </span>
         </button>
       </div>
-      {msg && <p className="mt-2 shrink-0 text-sm text-rust">{msg}</p>}
-      <p className="mt-2 shrink-0 text-[11px] leading-snug text-muted">
-        Voice stays in RAM for the current set. The log lives in localStorage. Quiet
-        mode is for when you cannot speak.
+
+      {msg && (
+        <p className="mt-3 shrink-0 font-mono text-sm text-ice">{msg}</p>
+      )}
+      <p className="mt-auto shrink-0 border-t border-[rgba(157,217,255,0.12)] pt-3 text-[13px] leading-relaxed text-secondary">
+        Voice stays in memory for the active set only. Logs are saved in
+        localStorage. Use Type mode whenever you cannot speak aloud.
       </p>
     </Screen>
   );

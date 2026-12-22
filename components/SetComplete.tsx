@@ -4,7 +4,7 @@ import { useEffect } from "react";
 import { gymAudio } from "@/lib/audio";
 import type { Rpe } from "@/lib/types";
 
-const STAMPS: { rpe: Rpe; label: string }[] = [
+const EFFORT: { rpe: Rpe; label: string }[] = [
   { rpe: 1, label: "Light" },
   { rpe: 3, label: "Solid" },
   { rpe: 4, label: "Heavy" },
@@ -25,73 +25,68 @@ export function SetComplete({
   useEffect(() => {
     void gymAudio.cue("complete");
   }, []);
+
   return (
-    <div className="fixed inset-0 z-50 flex h-dvh max-h-dvh flex-col overflow-hidden bg-paper px-4 pt-[max(0.5rem,env(safe-area-inset-top))] pb-[max(0.5rem,env(safe-area-inset-bottom))]">
+    <div className="fixed inset-0 z-50 flex h-dvh max-h-dvh flex-col overflow-hidden bg-void px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-[max(1rem,env(safe-area-inset-bottom))]">
       <div className="mx-auto flex h-full w-full max-w-md flex-col items-center justify-center text-center">
-        <div className="stamp-burst relative grid h-32 w-56 place-items-center">
-          <svg viewBox="0 0 220 120" className="absolute inset-0 h-full w-full">
-            <ellipse
-              cx="110"
-              cy="60"
-              rx="100"
-              ry="48"
-              fill="none"
-              stroke="#a84815"
-              strokeWidth="6"
-            />
-            <ellipse
-              cx="110"
-              cy="60"
-              rx="92"
-              ry="40"
-              fill="none"
-              stroke="#ba4711"
-              strokeWidth="1.5"
-              strokeDasharray="4 3"
-            />
+        <div className="countdown-pop grid h-16 w-16 place-items-center rounded-2xl border border-[#64b5ff] bg-card text-accent">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            className="h-8 w-8"
+            aria-hidden="true"
+          >
+            <polyline points="5 12.5 10 17.5 19 7.5" />
           </svg>
-          <p className="relative font-display text-[2.15rem] leading-[0.85] text-rust">
-            SET
-            <br />
-            COMPLETE
-          </p>
         </div>
-        <p className="mt-3 font-display text-3xl text-char">
-          {elapsedLabel}{" "}
-          <span className="font-mono text-sm uppercase tracking-[0.12em] text-muted">
-            Unassisted
-          </span>
+
+        <p className="mt-5 font-mono text-xs uppercase tracking-[0.16em] text-accent">
+          Set complete
         </p>
-        {voicePct !== null && (
-          <p className="mt-1 font-mono text-[11px] uppercase tracking-[0.16em] text-steel">
-            Voice active {Math.round(voicePct * 100)}%
-          </p>
-        )}
-        {deltaLine && (
-          <p className="mt-1 font-mono text-[11px] uppercase tracking-[0.14em] text-rust">
-            {deltaLine}
-          </p>
-        )}
-        <p className="mt-4 font-mono text-[11px] uppercase tracking-[0.18em] text-muted">
-          How heavy was that?
+
+        <p className="mt-2 font-mono text-4xl font-semibold tracking-tight text-ink tabular-nums sm:text-5xl">
+          {elapsedLabel}
         </p>
-        <div className="mt-2 grid w-full grid-cols-4 gap-1.5">
-          {STAMPS.map((s) => (
+        <p className="mt-1 text-[15px] text-secondary">
+          Unassisted thinking
+        </p>
+
+        {(voicePct !== null || deltaLine) && (
+          <div className="surface-card mt-5 flex w-full flex-col gap-1.5 px-4 py-3 text-sm">
+            {voicePct !== null && (
+              <p className="font-mono text-[13px] text-ice">
+                Voice active {Math.round(voicePct * 100)}%
+              </p>
+            )}
+            {deltaLine && (
+              <p className="font-mono text-[13px] text-secondary">
+                {deltaLine}
+              </p>
+            )}
+          </div>
+        )}
+
+        <p className="mt-6 text-[15px] font-medium text-ink">
+          How heavy did that feel?
+        </p>
+        <div className="mt-3 grid w-full grid-cols-4 gap-2">
+          {EFFORT.map((s) => (
             <button
               key={s.rpe}
               type="button"
               onClick={() => onRpe(s.rpe)}
-              className={`min-h-11 border-2 border-ink px-1 font-mono text-[11px] uppercase tracking-wide ${
-                s.rpe >= 4 ? "bg-rust text-paper-hot" : "bg-paper-hot text-ink"
-              }`}
-              style={{ boxShadow: "2px 2px 0 #203343" }}
+              className="btn-secondary min-h-12 px-2 text-sm font-medium hover:border-[#64b5ff] hover:text-ice"
             >
               {s.label}
             </button>
           ))}
         </div>
-        <p className="mt-3 font-mono text-[10px] uppercase tracking-[0.14em] text-muted">
-          Tap a stamp to log the rep
+        <p className="mt-3 text-[13px] text-secondary">
+          Tap an effort level to save this rep locally.
         </p>
       </div>
     </div>

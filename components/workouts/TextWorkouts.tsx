@@ -81,8 +81,12 @@ function Shell({
           saveQuiet(next);
         }}
       />
-      <div className="mt-1 flex min-h-0 flex-1 flex-col overflow-hidden">{children}</div>
-      <div className="mt-1 shrink-0">
+
+      <div className="mt-2 flex min-h-0 flex-1 flex-col overflow-hidden">
+        {children}
+      </div>
+
+      <div className="mt-2 shrink-0">
         <VoiceOrb
           compact
           bands={voice.bands}
@@ -92,30 +96,32 @@ function Shell({
           prompt={voice.prompt}
         />
       </div>
+
       <TranscriptPane
         value={voice.transcript}
         onChange={voice.setTranscript}
         quiet={quiet}
       />
+
       {stage === "work" && (
         <button
           type="button"
-          className="btn-stamp mt-2 min-h-11 w-full shrink-0 font-display text-xl"
+          className="btn-primary mt-2.5 min-h-12 w-full shrink-0 text-base"
           onClick={() => {
             voice.stopAndFinalize();
             onCommit();
           }}
         >
-          Commit set
+          Finish & compare
         </button>
       )}
       {stage === "review" && !celebrate && (
         <button
           type="button"
-          className="btn-stamp mt-2 min-h-11 w-full shrink-0 font-display text-xl"
+          className="btn-primary mt-2.5 min-h-12 w-full shrink-0 text-base"
           onClick={() => setCelebrate(true)}
         >
-          Rate the set
+          Rate & log rep
         </button>
       )}
       {(stage === "celebrate" || celebrate) && (
@@ -134,7 +140,9 @@ function Shell({
               durationMin,
               rpe,
               kind: "in-app",
-              note: [voice.transcript, extraNote].filter(Boolean).join("\n\n") || undefined,
+              note:
+                [voice.transcript, extraNote].filter(Boolean).join("\n\n") ||
+                undefined,
             });
             router.push(withBase("/"));
           }}
@@ -144,7 +152,7 @@ function Shell({
   );
 }
 
-const DECOMP_STEPS = ["Parts", "Limits", "What could go wrong"] as const;
+const DECOMP_STEPS = ["Parts", "Limits", "Risks"] as const;
 
 export function DecompositionWorkout({
   ex,
@@ -171,19 +179,21 @@ export function DecompositionWorkout({
 
   return (
     <Shell
-      kicker={`Decomp · ${ex.title}`}
+      kicker={`Decomposition · ${ex.title}`}
       bound={bound}
       lift="decomposition"
       exerciseId={ex.id}
       title={ex.title}
       stage={stage}
       onCommit={() => setStage("review")}
-      extraNote={`Parts: ${parts.join("; ")} | Limits: ${limits.join("; ")} | Wrong: ${failures.join("; ")}`}
+      extraNote={`Parts: ${parts.join("; ")} | Limits: ${limits.join("; ")} | Risks: ${failures.join("; ")}`}
     >
-      <p className="shrink-0 text-sm leading-snug">{ex.prompt}</p>
+      <p className="shrink-0 text-[19px] font-medium leading-[1.35] text-ink sm:text-[21px]">
+        {ex.prompt}
+      </p>
       {stage === "work" ? (
         <>
-          <div className="mt-2 flex shrink-0 gap-1">
+          <div className="mt-2.5 grid shrink-0 grid-cols-3 gap-1.5">
             {DECOMP_STEPS.map((label, i) => (
               <button
                 key={label}
@@ -192,31 +202,40 @@ export function DecompositionWorkout({
                   setStep(i);
                   setDraft("");
                 }}
-                className={`flex-1 px-1 py-1 font-mono text-[10px] uppercase tracking-wide ${
-                  step === i ? "chip-on" : "chip"
+                className={`min-h-10 px-2 text-xs font-medium ${
+                  step === i ? "pill-active" : "pill"
                 }`}
               >
                 {label}
+                {lists[i].length > 0 ? ` (${lists[i].length})` : ""}
               </button>
             ))}
           </div>
-          <ul className="mt-2 min-h-0 flex-1 space-y-1 overflow-hidden">
-            {lists[step].map((it, i) => (
-              <li
-                key={`${it}-${i}`}
-                className="chip flex items-center justify-between gap-2 px-3 py-1.5 text-sm"
-              >
-                <span className="truncate">{it}</span>
-                <button
-                  type="button"
-                  className="text-muted"
-                  onClick={() => setters[step]((a) => a.filter((_, j) => j !== i))}
-                  aria-label="Remove"
-                >
-                  ×
-                </button>
+          <ul className="mt-2 min-h-0 flex-1 space-y-1.5 overflow-hidden">
+            {lists[step].length === 0 ? (
+              <li className="surface-card flex h-full items-center justify-center px-4 text-center text-sm text-secondary">
+                Talk it out, then add up to 4 short {DECOMP_STEPS[step].toLowerCase()}.
               </li>
-            ))}
+            ) : (
+              lists[step].map((it, i) => (
+                <li
+                  key={`${it}-${i}`}
+                  className="surface-card flex items-center justify-between gap-2 px-3.5 py-2 text-sm text-ink"
+                >
+                  <span className="truncate">{it}</span>
+                  <button
+                    type="button"
+                    className="grid h-7 w-7 shrink-0 place-items-center rounded text-secondary hover:text-ink"
+                    onClick={() =>
+                      setters[step]((a) => a.filter((_, j) => j !== i))
+                    }
+                    aria-label="Remove item"
+                  >
+                    ×
+                  </button>
+                </li>
+              ))
+            )}
           </ul>
           <form
             className="mt-2 flex shrink-0 gap-2"
@@ -228,17 +247,22 @@ export function DecompositionWorkout({
             <input
               value={draft}
               onChange={(e) => setDraft(e.target.value)}
-              className="input-ink min-h-10 flex-1 px-3 text-sm"
-              placeholder={`Add ${DECOMP_STEPS[step].toLowerCase()}`}
+              className="input-field min-h-11 flex-1 px-3 text-sm"
+              placeholder={`Add ${DECOMP_STEPS[step].toLowerCase()}…`}
             />
-            <button type="submit" className="chip-on px-3">
+            <button
+              type="submit"
+              className="pill-active min-h-11 px-4 text-sm font-medium"
+            >
               Add
             </button>
           </form>
         </>
       ) : (
-        <div className="card-ink mt-2 min-h-0 flex-1 overflow-hidden p-3">
-          <p className="font-display text-xl text-steel">Quick check</p>
+        <div className="surface-card mt-2.5 flex min-h-0 flex-1 flex-col justify-center gap-3 overflow-hidden p-4">
+          <p className="font-mono text-xs uppercase tracking-[0.12em] text-accent">
+            Reference checklist
+          </p>
           <RefList title="Parts" items={ex.reference.parts} />
           <RefList title="Limits" items={ex.reference.constraints} />
           <RefList title="What could go wrong" items={ex.reference.failures} />
@@ -250,9 +274,13 @@ export function DecompositionWorkout({
 
 function RefList({ title, items }: { title: string; items: string[] }) {
   return (
-    <div className="mt-1">
-      <h4 className="font-mono text-[11px] uppercase tracking-wider text-rust">{title}</h4>
-      <p className="text-xs leading-snug text-char">{items.slice(0, 3).join(" · ")}</p>
+    <div>
+      <h4 className="font-mono text-xs uppercase tracking-[0.08em] text-ice">
+        {title}
+      </h4>
+      <p className="mt-0.5 text-sm leading-snug text-secondary">
+        {items.slice(0, 3).join(" · ")}
+      </p>
     </div>
   );
 }
@@ -270,7 +298,7 @@ export function RebuildWorkout({
 
   return (
     <Shell
-      kicker={`Rebuild · ${ex.title}`}
+      kicker={`First-Principles · ${ex.title}`}
       bound={bound}
       lift="rebuild"
       exerciseId={ex.id}
@@ -279,43 +307,52 @@ export function RebuildWorkout({
       onCommit={() => setStage("review")}
       extraNote={slate}
     >
-      <p className="shrink-0 text-sm leading-snug">{ex.prompt}</p>
+      <p className="shrink-0 text-[19px] font-medium leading-[1.35] text-ink sm:text-[22px]">
+        {ex.prompt}
+      </p>
       {stage === "work" ? (
         <textarea
           value={slate}
           onChange={(e) => setSlate(e.target.value)}
-          placeholder="Notes if you want them. Talking is the lift."
-          className="input-ink mt-2 min-h-0 w-full flex-1 resize-none p-3 font-mono text-sm"
+          placeholder="Optional scratchpad. Speaking your explanation out loud is the main rep."
+          className="input-field mt-3 min-h-0 w-full flex-1 resize-none p-4 text-[15px] leading-relaxed"
         />
       ) : (
         <>
-          <div className="mt-2 flex shrink-0 gap-1">
+          <div className="mt-3 grid shrink-0 grid-cols-2 gap-2">
             <button
               type="button"
               onClick={() => setPane("yours")}
-              className={`flex-1 py-1 font-mono text-[11px] uppercase ${
-                pane === "yours" ? "chip-on" : "chip"
+              className={`min-h-10 text-sm font-medium ${
+                pane === "yours" ? "pill-active" : "pill"
               }`}
             >
-              Yours
+              Your notes
             </button>
             <button
               type="button"
               onClick={() => setPane("ref")}
-              className={`flex-1 py-1 font-mono text-[11px] uppercase ${
-                pane === "ref" ? "chip-on" : "chip"
+              className={`min-h-10 text-sm font-medium ${
+                pane === "ref" ? "pill-active" : "pill"
               }`}
             >
-              Reference
+              Key points
             </button>
           </div>
-          <div className="card-ink mt-2 min-h-0 flex-1 overflow-hidden p-3">
+          <div className="surface-card mt-2.5 flex min-h-0 flex-1 flex-col justify-center overflow-hidden p-4 sm:p-5">
             {pane === "yours" ? (
-              <p className="text-sm leading-snug text-char">{slate || "(you talked it through)"}</p>
+              <p className="text-[15px] leading-relaxed text-ink">
+                {slate || "No written notes — you talked it through."}
+              </p>
             ) : (
-              <ul className="space-y-2 text-sm leading-snug text-char">
+              <ul className="space-y-2.5 text-[15px] leading-relaxed text-ink">
                 {ex.reference.map((b) => (
-                  <li key={b}>· {b}</li>
+                  <li key={b} className="flex gap-2.5">
+                    <span className="text-accent" aria-hidden="true">
+                      ·
+                    </span>
+                    <span>{b}</span>
+                  </li>
                 ))}
               </ul>
             )}
@@ -343,7 +380,7 @@ export function FermiWorkout({
 
   return (
     <Shell
-      kicker={`Fermi · ${ex.title}`}
+      kicker={`Fermi Estimation · ${ex.title}`}
       bound={bound}
       lift="fermi"
       exerciseId={ex.id}
@@ -353,10 +390,12 @@ export function FermiWorkout({
       extraNote={`${s1} | ${s2} | ${s3} | ${low} / ${best} / ${high} ${ex.unit}`}
       deltaLine={ex.benchmarkLabel}
     >
-      <p className="shrink-0 text-sm leading-snug">{ex.quantity}</p>
+      <p className="shrink-0 text-[19px] font-medium leading-[1.35] text-ink sm:text-[21px]">
+        {ex.quantity}
+      </p>
       {stage === "work" ? (
-        <>
-          <div className="mt-2 grid min-h-0 flex-1 grid-rows-3 gap-1.5">
+        <div className="flex min-h-0 flex-1 flex-col justify-center gap-3 py-2">
+          <div className="space-y-2.5">
             {(
               [
                 ["1", s1, setS1],
@@ -364,17 +403,21 @@ export function FermiWorkout({
                 ["3", s3, setS3],
               ] as const
             ).map(([n, val, set]) => (
-              <label key={n} className="flex min-h-0 flex-col text-[10px] uppercase tracking-wider text-muted">
-                Step {n}
+              <label
+                key={n}
+                className="block text-xs font-medium text-secondary"
+              >
+                <span>Step {n}</span>
                 <input
                   value={val}
                   onChange={(e) => set(e.target.value)}
-                  className="input-ink mt-0.5 min-h-9 w-full px-2 py-1 font-mono text-sm"
+                  placeholder={`Rough factor ${n}…`}
+                  className="input-field mt-1 min-h-10 w-full px-3 text-sm"
                 />
               </label>
             ))}
           </div>
-          <div className="mt-2 grid shrink-0 grid-cols-3 gap-2">
+          <div className="grid shrink-0 grid-cols-3 gap-2">
             {(
               [
                 ["Low", low, setLow],
@@ -382,23 +425,34 @@ export function FermiWorkout({
                 ["High", high, setHigh],
               ] as const
             ).map(([label, val, set]) => (
-              <label key={label} className="text-[10px] uppercase tracking-wider text-muted">
-                {label}
+              <label
+                key={label}
+                className="text-xs font-medium text-secondary"
+              >
+                <span>{label}</span>
                 <input
                   value={val}
                   onChange={(e) => set(e.target.value)}
-                  className="input-ink mt-0.5 w-full px-2 py-1.5 font-mono text-sm text-rust"
+                  placeholder={ex.unit}
+                  className="input-field mt-1 min-h-10 w-full px-2.5 font-mono text-sm text-ice"
                 />
               </label>
             ))}
           </div>
-        </>
+        </div>
       ) : (
-        <div className="card-ink mt-2 min-h-0 flex-1 overflow-hidden p-3">
-          <p className="font-display text-2xl leading-none text-steel">{ex.benchmarkLabel}</p>
-          <ul className="mt-2 space-y-1 text-sm leading-snug text-char">
+        <div className="surface-card mt-3 flex min-h-0 flex-1 flex-col justify-center overflow-hidden p-5">
+          <p className="font-mono text-lg font-semibold leading-snug text-accent sm:text-xl">
+            {ex.benchmarkLabel}
+          </p>
+          <ul className="mt-3 space-y-2 text-[15px] leading-relaxed text-ink">
             {ex.chain.map((c) => (
-              <li key={c}>· {c}</li>
+              <li key={c} className="flex gap-2.5">
+                <span className="text-accent" aria-hidden="true">
+                  ·
+                </span>
+                <span>{c}</span>
+              </li>
             ))}
           </ul>
         </div>

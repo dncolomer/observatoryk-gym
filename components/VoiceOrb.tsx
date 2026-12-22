@@ -19,88 +19,81 @@ export function VoiceOrb({
   compact?: boolean;
 }) {
   const live = status === "live";
+
   useEffect(() => {
     gymAudio.setDuck(live && speaking);
   }, [live, speaking]);
 
   const d = useMemo(() => {
     const n = Math.max(2, bands.length);
-    const amp = live ? (speaking ? 1 : 0.28) * (0.35 + level * 1.4) : 0.08;
+    const amp = live ? (speaking ? 1 : 0.25) * (0.35 + level * 1.35) : 0.06;
     return bands
       .map((b, i) => {
-        const x = (i / (n - 1)) * 200;
-        const y = 28 - b * 22 * amp;
+        const x = (i / (n - 1)) * 240;
+        const y = 24 - b * 18 * amp;
         return `${i === 0 ? "M" : "L"} ${x.toFixed(1)} ${y.toFixed(1)}`;
       })
       .join(" ");
   }, [bands, live, speaking, level]);
 
-  const needle = 8 + level * 40 * (speaking ? 1 : 0.25);
+  const statusText =
+    status === "quiet"
+      ? "Quiet mode"
+      : status === "denied"
+        ? "Mic blocked — type below"
+        : status === "requesting"
+          ? "Starting mic…"
+          : status === "unsupported"
+            ? "No mic API — type below"
+            : prompt
+              ? "Keep talking it through"
+              : speaking
+                ? "Listening — voice active"
+                : "Think out loud";
 
   return (
-    <div className="w-full shrink-0">
-      <div className="card-ink relative h-14 overflow-hidden">
-        <svg viewBox="0 0 200 56" className="h-full w-full" preserveAspectRatio="none">
-          {Array.from({ length: 7 }).map((_, i) => (
-            <line
-              key={`h${i}`}
-              x1="0"
-              x2="200"
-              y1={8 * i}
-              y2={8 * i}
-              stroke="#385967"
-              strokeOpacity="0.18"
-              strokeWidth="0.6"
-            />
-          ))}
-          {Array.from({ length: 11 }).map((_, i) => (
-            <line
-              key={`v${i}`}
-              y1="0"
-              y2="56"
-              x1={i * 20}
-              x2={i * 20}
-              stroke="#385967"
-              strokeOpacity="0.16"
-              strokeWidth="0.6"
-            />
-          ))}
+    <div className="surface-card flex w-full shrink-0 items-center gap-3 px-3 py-2">
+      <div className="flex min-w-0 shrink-0 items-center gap-2">
+        <span
+          className={`h-2 w-2 shrink-0 rounded-full transition-colors ${
+            live && speaking
+              ? "bg-accent"
+              : live
+                ? "bg-ice/60"
+                : "bg-muted"
+          }`}
+          aria-hidden="true"
+        />
+        <span className="font-mono text-xs text-secondary">
+          {statusText}
+        </span>
+      </div>
+
+      <div className="h-8 min-w-0 flex-1 overflow-hidden">
+        <svg
+          viewBox="0 0 240 32"
+          className="h-full w-full"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+        >
+          <line
+            x1="0"
+            x2="240"
+            y1="24"
+            y2="24"
+            stroke="rgba(157, 217, 255, 0.16)"
+            strokeWidth="1"
+          />
           <path
             d={d}
             fill="none"
-            stroke="#a84815"
-            strokeWidth="1.8"
+            stroke={live ? "#5aaeff" : "#7b96b2"}
+            strokeWidth="1.6"
             strokeLinejoin="round"
             strokeLinecap="round"
           />
-          <line
-            x1="188"
-            y1="50"
-            x2="188"
-            y2={50 - needle}
-            stroke="#1b648d"
-            strokeWidth="2.2"
-            strokeLinecap="round"
-          />
-          <circle cx="188" cy="50" r="2.4" fill="#203343" />
         </svg>
       </div>
-      <p className="mt-0.5 text-center font-mono text-[10px] uppercase tracking-[0.16em] text-rust">
-        {status === "quiet"
-          ? "Quiet mode"
-          : status === "denied"
-            ? "Mic blocked"
-            : status === "requesting"
-              ? "Mic live in a second"
-              : status === "unsupported"
-                ? "No mic API"
-                : speaking
-                  ? "Think out loud"
-                  : "Think out loud"}
-      </p>
-      {prompt && live && (
-        <p className="text-center font-mono text-[10px] text-steel">Keep talking it through</p>
-      )}
     </div>
   );
 }
