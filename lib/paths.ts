@@ -7,3 +7,5 @@ export function withBase(path: string): string {
   const normalized = path.startsWith("/") ? path : `/${path}`;
   return `${base}${normalized}`;
 }
+
+export const withBasePath = withBase;

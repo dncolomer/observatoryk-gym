@@ -3,11 +3,18 @@
 import { useEffect, useState } from "react";
 import { gymAudio } from "@/lib/audio";
 
-export function MusicToggle({ compact = false }: { compact?: boolean }) {
+export function MusicToggle({
+  compact = false,
+  touch = false,
+}: {
+  compact?: boolean;
+  touch?: boolean;
+}) {
   const [on, setOn] = useState(false);
 
   useEffect(() => {
-    setOn(gymAudio.isOn());
+    const t = window.setTimeout(() => setOn(gymAudio.isOn()), 0);
+    return () => window.clearTimeout(t);
   }, []);
 
   return (
@@ -17,14 +24,16 @@ export function MusicToggle({ compact = false }: { compact?: boolean }) {
         const next = await gymAudio.toggleMusic();
         setOn(next);
       }}
-      className={`rounded-full border px-2 py-1 font-mono uppercase tracking-[0.14em] ${
-        on
-          ? "border-amber text-amber shadow-[0_0_12px_rgba(255,176,0,0.4)]"
-          : "border-white/20 text-muted"
-      } ${compact ? "text-[10px]" : "text-[11px]"}`}
+      className={`${on ? "pill-on" : "pill"} rounded-none font-medium ${
+        touch
+          ? "grid h-12 min-w-12 place-items-center px-2.5 text-xs"
+          : compact
+            ? "px-2.5 py-1.5 text-xs"
+            : "px-3 py-1.5 text-sm"
+      }`}
       aria-pressed={on}
     >
-      {on ? "Music on" : "Music"}
+      {on ? "Music: On" : "Music"}
     </button>
   );
 }

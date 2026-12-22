@@ -1,15 +1,16 @@
 "use client";
 
 import Link from "next/link";
+import { useState } from "react";
 import { DECOMPOSITIONS } from "@/lib/exercises/decomposition";
 import { FERMIS } from "@/lib/exercises/fermi";
 import { REBUILDS } from "@/lib/exercises/rebuild";
 import { SYSTEMS } from "@/lib/exercises/systems";
+import { LiftArt } from "@/components/LiftArt";
 import { MusicToggle } from "@/components/MusicToggle";
-import { LIFT_DEFAULT_BOUND, loadBound, saveBound } from "@/lib/session";
-import { withBase } from "@/lib/paths";
-import { LIFT_META, type BoundMinutes, type LiftId } from "@/lib/types";
-import { useEffect, useState } from "react";
+import { Screen } from "@/components/Screen";
+import { withBasePath } from "@/lib/paths";
+import { LIFT_META, type LiftId } from "@/lib/types";
 
 const CATALOG: Record<
   LiftId,
@@ -40,68 +41,68 @@ const CATALOG: Record<
 export function LiftPicker({ lift }: { lift: LiftId }) {
   const meta = LIFT_META[lift];
   const items = CATALOG[lift];
-  const [bound, setBound] = useState<BoundMinutes>(LIFT_DEFAULT_BOUND[lift]);
-
-  useEffect(() => {
-    setBound(loadBound(lift));
-  }, [lift]);
+  const [i, setI] = useState(0);
+  const item = items[i];
 
   return (
-    <div className="mx-auto min-h-dvh max-w-lg px-4 py-5">
-      <div className="flex items-center justify-between">
+    <Screen>
+      <div className="flex shrink-0 items-center justify-between gap-2 pb-2">
         <Link
-          href={withBase("/")}
-          className="font-mono text-[11px] uppercase tracking-[0.2em] text-muted"
+          href={withBasePath("/")}
+          className="pill rounded-none px-3 py-1.5 text-xs font-medium"
         >
-          ← Floor
+          ← Back
         </Link>
+        <span className="font-mono text-xs text-muted">
+          {i + 1} / {items.length}
+        </span>
         <MusicToggle compact />
       </div>
-      <h1 className="mt-3 font-display text-5xl tracking-wide">{meta.name}</h1>
-      <p className="mt-1 text-sm text-plasma">{meta.muscle}</p>
-      <p className="mt-2 text-sm text-muted">{meta.blurb}</p>
-      <p className="mt-5 text-[11px] uppercase tracking-[0.2em] text-muted">
-        Bound
-      </p>
-      <div className="mt-2 flex gap-2">
-        {([5, 10, 15] as const).map((m) => (
-          <button
-            key={m}
-            type="button"
-            onClick={() => {
-              setBound(m);
-              saveBound(lift, m);
-            }}
-            className={`min-h-11 flex-1 rounded-full border font-display text-xl ${
-              bound === m
-                ? "border-amber bg-amber/15 text-amber-hot"
-                : "border-white/20 text-white/70"
-            }`}
-          >
-            {m}m
-          </button>
-        ))}
+
+      <div className="shrink-0">
+        <h1 className="text-2xl font-bold tracking-tight text-text sm:text-3xl">
+          {meta.name}
+        </h1>
+        <p className="mt-0.5 text-sm text-muted sm:text-base">{meta.blurb}</p>
       </div>
-      <p className="mt-6 text-[11px] uppercase tracking-[0.2em] text-muted">
-        Think out loud. Mic opens on the set.
-      </p>
-      <div className="mt-3 flex flex-col gap-3">
-        {items.map((item, i) => (
-          <Link
-            key={item.id}
-            href={withBase(`/lift/${lift}/${item.id}?bound=${bound}`)}
-            className="card-neon flex items-center gap-3 rounded-2xl px-4 py-3"
-          >
-            <div className="font-display text-2xl text-plasma">
-              {String(i + 1).padStart(2, "0")}
-            </div>
-            <div>
-              <div className="font-display text-2xl tracking-wide">{item.title}</div>
-              <div className="text-xs text-muted">{item.setting}</div>
-            </div>
-          </Link>
-        ))}
+
+      <div className="relative mt-3 flex min-h-0 flex-1 flex-col overflow-hidden rounded-none border border-[rgba(124,200,255,0.22)] bg-surface">
+        <LiftArt lift={lift} className="absolute inset-0 h-full w-full" />
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#04080f]/95 via-[#04080f]/45 to-transparent" />
+        <div className="relative mt-auto p-4 sm:p-6">
+          <h2 className="text-2xl font-bold leading-tight text-[#f2f7ff] sm:text-3xl">
+            {item.title}
+          </h2>
+          <p className="mt-1 text-sm text-[#c7daf0] sm:text-base">{item.setting}</p>
+        </div>
       </div>
-    </div>
+
+      <div className="mt-3 flex shrink-0 items-center gap-2.5">
+        <button
+          type="button"
+          className="btn-ghost grid h-12 w-12 shrink-0 place-items-center rounded-none text-xl disabled:opacity-35"
+          aria-label="Previous"
+          disabled={i === 0}
+          onClick={() => setI((n) => Math.max(0, n - 1))}
+        >
+          ‹
+        </button>
+        <Link
+          href={withBasePath(`/lift/${lift}/${item.id}`)}
+          className="btn-primary flex min-h-12 flex-1 items-center justify-center rounded-none text-base"
+        >
+          Open drill
+        </Link>
+        <button
+          type="button"
+          className="btn-ghost grid h-12 w-12 shrink-0 place-items-center rounded-none text-xl disabled:opacity-35"
+          aria-label="Next"
+          disabled={i === items.length - 1}
+          onClick={() => setI((n) => Math.min(items.length - 1, n + 1))}
+        >
+          ›
+        </button>
+      </div>
+    </Screen>
   );
 }

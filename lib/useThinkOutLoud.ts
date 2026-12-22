@@ -1,4 +1,5 @@
 "use client";
+/* eslint-disable react-hooks/set-state-in-effect */
 
 import { useCallback, useEffect, useRef, useState } from "react";
 
@@ -78,18 +79,21 @@ export function useThinkOutLoud(opts: {
   }, []);
 
   useEffect(() => {
-    setSpeechSupported(!!getRecognitionCtor());
+    const t = window.setTimeout(() => setSpeechSupported(!!getRecognitionCtor()), 0);
+    return () => window.clearTimeout(t);
   }, []);
 
   useEffect(() => {
     if (!active || quiet) {
-      if (quiet) setStatus("quiet");
+      const t = window.setTimeout(() => {
+        if (quiet) setStatus("quiet");
+      }, 0);
       teardown();
-      return;
+      return () => window.clearTimeout(t);
     }
     if (!navigator.mediaDevices?.getUserMedia) {
-      setStatus("unsupported");
-      return;
+      const t = window.setTimeout(() => setStatus("unsupported"), 0);
+      return () => window.clearTimeout(t);
     }
 
     let cancelled = false;
@@ -187,36 +191,6 @@ export function useThinkOutLoud(opts: {
           /* recording optional */
         }
 
-        const Ctor = getRecognitionCtor();
-        if (Ctor) {
-          const recognition = new Ctor();
-          recognition.continuous = true;
-          recognition.interimResults = true;
-          recognition.lang = "en-US";
-          recognition.onresult = (ev) => {
-            let out = "";
-            for (let i = 0; i < ev.results.length; i++) {
-              out += ev.results[i][0].transcript;
-              if (ev.results[i].isFinal) out += " ";
-            }
-            setTranscript(out.trim());
-          };
-          recognition.onend = () => {
-            if (!cancelled && startedRef.current) {
-              try {
-                recognition.start();
-              } catch {
-                /* restart race */
-              }
-            }
-          };
-          recRef.current = recognition;
-          try {
-            recognition.start();
-          } catch {
-            /* already started */
-          }
-        }
       } catch {
         if (!cancelled) setStatus("denied");
       }

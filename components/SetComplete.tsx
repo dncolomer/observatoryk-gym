@@ -1,73 +1,93 @@
 "use client";
 
-import { useEffect } from "react";
-import { SolarBurst } from "@/components/BayHub";
+import { useEffect, useRef } from "react";
 import { gymAudio } from "@/lib/audio";
-import { RPE_LABELS, type Rpe } from "@/lib/types";
+import { ShareButtons } from "@/components/ShareButtons";
+import { LIFT_BADGE } from "@/components/LiftIcon";
+import { drawCompleteCard } from "@/lib/shareCard";
+import { thinkingStats } from "@/lib/storage";
+import { useGym } from "@/components/GymProvider";
+import type { LiftId } from "@/lib/types";
 
 export function SetComplete({
   elapsedLabel,
-  voicePct,
+  talkingPct,
+  voiceOn,
+  lift,
+  title,
   deltaLine,
-  onRpe,
+  onDone,
+  onAnalytics,
 }: {
   elapsedLabel: string;
-  voicePct: number | null;
+  talkingPct: number | null;
+  voiceOn: boolean;
+  lift: LiftId;
+  title: string;
   deltaLine?: string;
-  onRpe: (rpe: Rpe) => void;
+  onDone: () => void;
+  onAnalytics?: () => void;
 }) {
-  const rpes = [1, 2, 3, 4, 5] as const;
+  const logged = useRef(false);
+  const { store } = useGym();
+  const stats = thinkingStats(store.sessions);
+  const streak = stats.streak || (store.sessions.length ? stats.streak : 1);
+
   useEffect(() => {
     void gymAudio.cue("complete");
   }, []);
+
   return (
-    <div className="fixed inset-0 z-50 overflow-y-auto bg-[#04060c]/95 px-4 py-8">
-      <div className="mx-auto flex min-h-full max-w-md flex-col items-center justify-center text-center">
-        <h1 className="font-display text-6xl text-amber glow-amber sm:text-7xl">
-          Set Complete
-        </h1>
-        <div className="mt-4">
-          <SolarBurst size={240} />
-        </div>
-        <p className="mt-6 font-display text-4xl tracking-wide">
-          {elapsedLabel}{" "}
-          <span className="text-xl text-muted">Unassisted</span>
-        </p>
-        {voicePct !== null && (
-          <p className="mt-2 font-mono text-sm uppercase tracking-[0.2em] text-plasma">
-            Voice active {Math.round(voicePct * 100)}%
+    <div className="absolute inset-0 z-50 flex h-full max-h-full flex-col overflow-hidden bg-[#04080f] px-4 pt-[max(0.75rem,env(safe-area-inset-top))] pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+      <div className="mx-auto flex h-full w-full max-w-md flex-col items-center justify-center text-center">
+        <p className="font-mono text-6xl font-bold tracking-tight text-[#f2f7ff]">{elapsedLabel}</p>
+        {voiceOn && talkingPct !== null ? (
+          <p className="mt-3 border border-[#5aaeff]/40 bg-accent/15 px-3 py-2 text-[16px] font-semibold text-accent-ice">
+            {talkingPct}% talking · Voice Bonus
           </p>
+        ) : (
+          <p className="mt-3 text-base text-muted">Silent set complete</p>
         )}
-        {deltaLine && (
-          <p className="mt-1 font-mono text-sm uppercase tracking-[0.18em] text-amber-hot">
-            {deltaLine}
-          </p>
-        )}
-        <p className="mt-8 text-sm uppercase tracking-[0.22em] text-muted">
-          How heavy was that?
-        </p>
-        <div className="mt-4 grid w-full grid-cols-2 gap-2 sm:grid-cols-5">
-          {rpes.map((n) => (
-            <button
-              key={n}
-              type="button"
-              onClick={() => onRpe(n)}
-              className={`min-h-12 rounded-full border px-3 font-display text-xl tracking-wide ${
-                n >= 4
-                  ? "border-amber bg-amber/15 text-amber-hot shadow-[0_0_18px_rgba(255,176,0,0.35)]"
-                  : "border-plasma/70 text-plasma shadow-[0_0_12px_rgba(25,215,255,0.25)]"
-              }`}
-            >
-              {RPE_LABELS[n]}
-            </button>
-          ))}
+        {deltaLine ? (
+          <p className="mt-2 text-[15px] font-medium text-[#f2f7ff]">{deltaLine}</p>
+        ) : null}
+        <p className="mt-2 text-[13px] text-muted">{streak} day streak</p>
+        <div className="mt-6 w-full">
+          <ShareButtons
+            tweet={`Finished ${title} in the Observatory-K Thinking Gym. ${elapsedLabel}${voiceOn && talkingPct !== null ? ` · Voice ${talkingPct}% talking` : ""}. ${streak} day streak. https://observatory-k.com`}
+            filename="observatory-k-set.png"
+            makeCanvas={() =>
+              drawCompleteCard({
+                category: LIFT_BADGE[lift],
+                title,
+                duration: elapsedLabel,
+                voiceLine:
+                  voiceOn && talkingPct !== null ? `Voice · ${talkingPct}% talking` : null,
+                streak,
+              })
+            }
+          />
         </div>
-        <p className="mt-6 text-xs uppercase tracking-[0.18em] text-muted">
-          Tap an RPE to log the rep to this device
-        </p>
-        <p className="mt-8 font-mono text-[11px] uppercase tracking-[0.22em] text-white/40">
-          0 bytes leave this device
-        </p>
+        <button
+          type="button"
+          className="btn-primary mt-4 h-14 w-full rounded-none"
+          onClick={() => {
+            if (logged.current) return;
+            logged.current = true;
+            onDone();
+          }}
+        >
+          Back to Feed
+        </button>
+        {onAnalytics ? (
+          <button
+            type="button"
+            className="btn-ghost mt-2 h-12 w-full rounded-none text-sm"
+            onClick={onAnalytics}
+          >
+            Analytics
+          </button>
+        ) : null}
       </div>
     </div>
   );

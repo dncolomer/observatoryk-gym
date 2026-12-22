@@ -2,10 +2,11 @@
 
 import Link from "next/link";
 import { MusicToggle } from "@/components/MusicToggle";
+import { Screen } from "@/components/Screen";
 import { useRef, useState } from "react";
 import { useGym } from "@/components/GymProvider";
 import { clearLog, exportLogJson } from "@/lib/storage";
-import { withBase } from "@/lib/paths";
+import { withBasePath } from "@/lib/paths";
 
 export default function SettingsPage() {
   const { replace, importJson } = useGym();
@@ -13,28 +14,29 @@ export default function SettingsPage() {
   const [msg, setMsg] = useState("");
 
   return (
-    <div className="mx-auto min-h-dvh max-w-lg px-4 py-5">
-      <div className="flex items-center justify-between">
+    <Screen>
+      <div className="flex shrink-0 items-center justify-between pb-2">
         <Link
-          href={withBase("/")}
-          className="font-mono text-[11px] uppercase tracking-[0.2em] text-muted"
+          href={withBasePath("/")}
+          className="pill rounded-none px-3 py-1.5 text-xs font-medium"
         >
-          ← Floor
+          ← Back
         </Link>
         <MusicToggle compact />
       </div>
-      <h1 className="mt-3 font-display text-5xl">Settings</h1>
-      <p className="mt-3 rounded-2xl border border-plasma/40 px-4 py-3 font-mono text-xs uppercase tracking-[0.16em] text-plasma">
+
+      <h1 className="shrink-0 text-2xl font-bold text-text sm:text-3xl">Settings</h1>
+      <p className="mt-2 shrink-0 rounded-none border border-accent/35 bg-accent/10 px-3.5 py-2.5 font-mono text-xs text-accent-ice">
         Local-only · 0 bytes leave this device
       </p>
-      <p className="mt-4 text-sm leading-relaxed text-muted">
-        June 2177. The sphere has been lit for 83 years. Extropic silicon runs it.
-        You train so a human can still take panel K-17. Nothing here phones home.
+      <p className="mt-2 shrink-0 text-sm leading-relaxed text-muted">
+        Everything stays on your device. No accounts, no tracking, no uploads.
       </p>
-      <div className="mt-6 space-y-3">
+
+      <div className="mt-4 flex min-h-0 flex-1 flex-col justify-center gap-2.5">
         <button
           type="button"
-          className="card-neon w-full rounded-2xl px-4 py-3 text-left"
+          className="btn-ghost min-h-12 w-full rounded-none px-4 text-left text-base font-medium"
           onClick={() => {
             const blob = new Blob([exportLogJson()], { type: "application/json" });
             const url = URL.createObjectURL(blob);
@@ -50,7 +52,7 @@ export default function SettingsPage() {
         </button>
         <button
           type="button"
-          className="card-neon w-full rounded-2xl px-4 py-3 text-left"
+          className="btn-ghost min-h-12 w-full rounded-none px-4 text-left text-base font-medium"
           onClick={() => fileRef.current?.click()}
         >
           Import JSON backup
@@ -73,7 +75,7 @@ export default function SettingsPage() {
         />
         <button
           type="button"
-          className="w-full rounded-2xl border border-danger/40 px-4 py-3 text-left text-danger"
+          className="min-h-12 w-full rounded-none border border-danger/40 bg-danger/10 px-4 text-left text-base font-medium text-danger"
           onClick={() => {
             if (confirm("Wipe the local log on this device?")) {
               replace(clearLog());
@@ -84,12 +86,12 @@ export default function SettingsPage() {
           Wipe local log
         </button>
       </div>
-      {msg && <p className="mt-4 text-sm text-amber">{msg}</p>}
-      <p className="mt-8 text-xs leading-relaxed text-muted">
-        Voice stays in RAM for replay of the current set. The training log lives in
-        localStorage. Quiet mode is for when you cannot speak. This gym is MIT
-        licensed open source.
+
+      {msg && <p className="mt-2 shrink-0 text-sm text-accent-ice">{msg}</p>}
+      <p className="mt-2 shrink-0 text-xs leading-relaxed text-muted">
+        Voice audio stays in memory during your set. Your training log lives in
+        browser storage. Use quiet mode whenever you prefer to type.
       </p>
-    </div>
+    </Screen>
   );
 }

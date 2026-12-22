@@ -3,236 +3,202 @@ export type SimState = Record<string, number>;
 export type SimNode = {
   id: string;
   label: string;
-  unit?: string;
+  min?: number;
+  max?: number;
 };
+
+export type SystemsKind = "pipeline" | "balance" | "cycle" | "charge";
 
 export type SystemsExercise = {
   id: string;
   title: string;
   setting: string;
-  brief: string;
-  rules: string[];
+  prompt: string;
+  example: string;
+  hook: string;
+  kind: SystemsKind;
   nodes: SimNode[];
   predict: string[];
   initial: SimState;
 };
 
-export const SYSTEMS: SystemsExercise[] = [
-  {
-    id: "k17-ring",
-    title: "K-17 Mirror Ring",
-    setting: "Bay K-17 · sector handshake bus",
-    brief:
-      "Four relays sit on a one-way ring. Each slot holds a single token or nothing. Tokens try to step clockwise every tick. If the next slot is occupied, the token stays put. All relays read the same snapshot, then write together.",
-    rules: [
-      "Order is North to East to South to West to North.",
-      "A token moves only if the next relay is empty at t.",
-      "Updates are simultaneous. No chain reactions inside one tick.",
-    ],
-    nodes: [
-      { id: "N", label: "K-14" },
-      { id: "E", label: "K-15" },
-      { id: "S", label: "K-17" },
-      { id: "W", label: "K-16" },
-    ],
-    predict: ["N", "E", "S", "W"],
-    initial: { N: 1, E: 0, S: 1, W: 0 },
-  },
-  {
-    id: "coolant-queue",
-    title: "Extropic Dump Queue",
-    setting: "Heat well · chip coolant return",
-    brief:
-      "A short queue buffers heat packets before the dump pump. The pump always tries to pull one packet first. Then two packets arrive from the sphere face. Capacity is 4. Anything above that clamps and raises the alarm for that tick only.",
-    rules: [
-      "If Q > 0, pump draws 1, P=1, dumped increases by 1. Else P=0.",
-      "Then Q increases by 2.",
-      "If Q > 4, set Q=4 and alarm=1. Else alarm=0.",
-    ],
-    nodes: [
-      { id: "Q", label: "Queue", unit: "pk" },
-      { id: "P", label: "Pump" },
-      { id: "A", label: "Alarm" },
-      { id: "D", label: "Dumped" },
-    ],
-    predict: ["Q", "P", "A", "D"],
-    initial: { Q: 3, P: 0, A: 0, D: 0 },
-  },
-  {
-    id: "bay-line",
-    title: "Conditioning Line",
-    setting: "Bay floor · three-station fixture",
-    brief:
-      "Workpieces move down a three-station line. Stations hold at most one piece. Completions happen at C first, then pieces shift downstream, then waiting stock feeds A. No station receives two pieces in one tick.",
-    rules: [
-      "If C holds a piece, it finishes: C=0 and done increases by 1.",
-      "Then B moves to C if C is empty. Then A moves to B if B is empty.",
-      "Then if wait > 0 and A is empty, wait drops by 1 and A loads.",
-    ],
-    nodes: [
-      { id: "W", label: "Wait" },
-      { id: "A", label: "Station A" },
-      { id: "B", label: "Station B" },
-      { id: "C", label: "Station C" },
-      { id: "Done", label: "Done" },
-    ],
-    predict: ["W", "A", "B", "C", "Done"],
-    initial: { W: 2, A: 1, B: 1, C: 0, Done: 0 },
-  },
-  {
-    id: "heat-bleed",
-    title: "Three-Tank Bleed",
-    setting: "Radiator loop · discrete heat units",
-    brief:
-      "Three tanks sit in a line. Each tick, each adjacent pair compares a snapshot. If they differ by 2 or more, one heat unit moves from the hotter tank to the cooler one. Both pairs resolve from the same snapshot, so T2 can receive from both sides in one tick.",
-    rules: [
-      "Pairs are T1-T2 and T2-T3 only.",
-      "Flow of 1 occurs when |diff| >= 2, using values at t.",
-      "No flow along a pair when the snapshot diff is 0 or 1.",
-    ],
-    nodes: [
-      { id: "T1", label: "Tank 1" },
-      { id: "T2", label: "Tank 2" },
-      { id: "T3", label: "Tank 3" },
-    ],
-    predict: ["T1", "T2", "T3"],
-    initial: { T1: 7, T2: 1, T3: 3 },
-  },
-  {
-    id: "shift-clock",
-    title: "Latch Chain",
-    setting: "Override register · three D latches",
-    brief:
-      "A one-bit input D feeds three latches in series. On each tick the latches sample left to right from the snapshot: Q0 takes D, Q1 takes Q0, Q2 takes Q1. After the sample, D flips (1 becomes 0, 0 becomes 1).",
-    rules: [
-      "All latches read t, then write t+1 together.",
-      "Q0(t+1) = D(t), Q1(t+1) = Q0(t), Q2(t+1) = Q1(t).",
-      "Then D(t+1) = 1 - D(t).",
-    ],
-    nodes: [
-      { id: "D", label: "D in" },
-      { id: "Q0", label: "Q0" },
-      { id: "Q1", label: "Q1" },
-      { id: "Q2", label: "Q2" },
-    ],
-    predict: ["D", "Q0", "Q1", "Q2"],
-    initial: { D: 1, Q0: 0, Q1: 1, Q2: 0 },
-  },
+const PIPE = (
+  a: string,
+  b: string,
+  c: string,
+): SimNode[] => [
+  { id: "Line", label: a, min: 0, max: 8 },
+  { id: "Make", label: b, min: 0, max: 2 },
+  { id: "Ready", label: c, min: 0, max: 2 },
 ];
 
-function tickK17(s: SimState): SimState {
-  const nextOf: Record<string, string> = {
-    N: "E",
-    E: "S",
-    S: "W",
-    W: "N",
-  };
-  const n: SimState = { N: 0, E: 0, S: 0, W: 0 };
-  for (const id of ["N", "E", "S", "W"]) {
-    if (s[id] === 1) {
-      const nxt = nextOf[id];
-      if (s[nxt] === 0) n[nxt] = 1;
-      else n[id] = 1;
-    }
-  }
-  return n;
-}
-
-function tickCoolant(s: SimState): SimState {
-  let Q = s.Q;
-  let P = 0;
-  let D = s.D;
-  if (Q > 0) {
-    Q -= 1;
-    P = 1;
-    D += 1;
-  }
-  Q += 2;
-  let A = 0;
-  if (Q > 4) {
-    Q = 4;
-    A = 1;
-  }
-  return { Q, P, A, D };
-}
-
-function tickLine(s: SimState): SimState {
-  let { W, A, B, C, Done } = s;
-  if (C === 1) {
-    C = 0;
-    Done += 1;
-  }
-  if (B === 1 && C === 0) {
-    B = 0;
-    C = 1;
-  }
-  if (A === 1 && B === 0) {
-    A = 0;
-    B = 1;
-  }
-  if (W > 0 && A === 0) {
-    W -= 1;
-    A = 1;
-  }
-  return { W, A, B, C, Done };
-}
-
-function tickHeat(s: SimState): SimState {
-  let { T1, T2, T3 } = s;
-  let n1 = T1;
-  let n2 = T2;
-  let n3 = T3;
-  if (Math.abs(T1 - T2) >= 2) {
-    if (T1 > T2) {
-      n1 -= 1;
-      n2 += 1;
-    } else {
-      n1 += 1;
-      n2 -= 1;
-    }
-  }
-  if (Math.abs(T2 - T3) >= 2) {
-    if (T2 > T3) {
-      n2 -= 1;
-      n3 += 1;
-    } else {
-      n2 += 1;
-      n3 -= 1;
-    }
-  }
-  return { T1: n1, T2: n2, T3: n3 };
-}
-
-function tickShift(s: SimState): SimState {
+function pipe(
+  id: string,
+  title: string,
+  setting: string,
+  prompt: string,
+  hook: string,
+  labels: [string, string, string],
+  initial: [number, number, number],
+): SystemsExercise {
+  const nodes = PIPE(...labels);
   return {
-    Q0: s.D,
-    Q1: s.Q0,
-    Q2: s.Q1,
-    D: 1 - s.D,
+    id,
+    title,
+    setting,
+    prompt,
+    example: `Now: ${labels[0]} ${initial[0]}, ${labels[1]} ${initial[1]}, ${labels[2]} ${initial[2]}. Predict two steps.`,
+    hook,
+    kind: "pipeline",
+    nodes,
+    predict: ["Line", "Make", "Ready"],
+    initial: { Line: initial[0], Make: initial[1], Ready: initial[2] },
   };
 }
 
-export function tickSystems(id: string, state: SimState): SimState {
-  switch (id) {
-    case "k17-ring":
-      return tickK17(state);
-    case "coolant-queue":
-      return tickCoolant(state);
-    case "bay-line":
-      return tickLine(state);
-    case "heat-bleed":
-      return tickHeat(state);
-    case "shift-clock":
-      return tickShift(state);
-    default:
-      return state;
+export const SYSTEMS: SystemsExercise[] = [
+  pipe(
+    "coffee-line",
+    "Coffee Shop Queue",
+    "Three stations",
+    "Coffee shop: one person moves right each minute. Predict each spot in 2 minutes.",
+    "Predict the coffee queue after two minutes.",
+    ["Line", "Making", "Ready"],
+    [2, 1, 0],
+  ),
+  pipe(
+    "airport-security",
+    "Airport Security",
+    "ID, scan, bags",
+    "Security lane: one traveler moves right each minute. Predict Wait, Scan, and Bags in 2 minutes.",
+    "Predict the airport security lane after two minutes.",
+    ["Wait", "Scan", "Bags"],
+    [3, 1, 0],
+  ),
+  pipe(
+    "er-triage",
+    "ER Triage Rooms",
+    "A busy night",
+    "ER: one patient moves right each minute. Predict Waiting, Triage, and Room in 2 minutes.",
+    "Predict ER triage after two minutes.",
+    ["Waiting", "Triage", "Room"],
+    [4, 1, 1],
+  ),
+  pipe(
+    "toll-merge",
+    "Highway Toll Merge",
+    "One booth open",
+    "Toll lane: one car moves right each minute. Predict Queue, Booth, and Gone in 2 minutes.",
+    "Predict the toll merge after two minutes.",
+    ["Queue", "Booth", "Gone"],
+    [3, 1, 0],
+  ),
+  pipe(
+    "bakery-oven",
+    "Bakery Oven Pipeline",
+    "Morning bake",
+    "Bakery: one tray moves right each minute. Predict Dough, Oven, and Cool in 2 minutes.",
+    "Predict the bakery line after two minutes.",
+    ["Dough", "Oven", "Cool"],
+    [2, 1, 0],
+  ),
+  pipe(
+    "library-returns",
+    "Library Book Returns",
+    "Desk and cart",
+    "Returns: one stack moves right each minute. Predict Bin, Scan, and Shelf in 2 minutes.",
+    "Predict library returns after two minutes.",
+    ["Bin", "Scan", "Shelf"],
+    [3, 1, 0],
+  ),
+  pipe(
+    "kitchen-pass",
+    "Restaurant Kitchen Pass",
+    "Dinner rush",
+    "Kitchen: one plate moves right each minute. Predict Prep, Pass, and Table in 2 minutes.",
+    "Predict the kitchen pass after two minutes.",
+    ["Prep", "Pass", "Table"],
+    [2, 1, 1],
+  ),
+  pipe(
+    "bikeshare-rack",
+    "Bike-Share Rack",
+    "End of commute",
+    "Rack flow: one bike moves right each minute. Predict Street, Dock, and Gone in 2 minutes.",
+    "Predict the bike-share rack after two minutes.",
+    ["Street", "Dock", "Gone"],
+    [3, 1, 0],
+  ),
+  pipe(
+    "parcel-hub",
+    "Parcel Sorting Hub",
+    "Night shift",
+    "Hub: one parcel moves right each minute. Predict In, Sort, and Out in 2 minutes.",
+    "Predict the parcel hub after two minutes.",
+    ["In", "Sort", "Out"],
+    [4, 1, 0],
+  ),
+  pipe(
+    "car-wash",
+    "Car Wash Bays",
+    "Saturday morning",
+    "Wash: one car moves right each minute. Predict Line, Wash, and Dry in 2 minutes.",
+    "Predict the car wash after two minutes.",
+    ["Line", "Wash", "Dry"],
+    [2, 1, 0],
+  ),
+  pipe(
+    "concessions",
+    "Movie Concessions",
+    "Previews starting",
+    "Counter: one order moves right each minute. Predict Queue, Pour, and Pickup in 2 minutes.",
+    "Predict concessions after two minutes.",
+    ["Queue", "Pour", "Pickup"],
+    [3, 1, 1],
+  ),
+  pipe(
+    "ferry-ramp",
+    "Ferry Boarding Ramp",
+    "Last call",
+    "Ramp: one car moves right each minute. Predict Lot, Ramp, and Deck in 2 minutes.",
+    "Predict ferry boarding after two minutes.",
+    ["Lot", "Ramp", "Deck"],
+    [3, 1, 0],
+  ),
+  pipe(
+    "print-shop",
+    "Print Shop Stages",
+    "Rush job",
+    "Print shop: one job moves right each minute. Predict File, Press, and Bind in 2 minutes.",
+    "Predict the print shop after two minutes.",
+    ["File", "Press", "Bind"],
+    [2, 1, 0],
+  ),
+];
+
+function tickPipeline(s: SimState): SimState {
+  let { Line, Make, Ready } = s;
+  if (Ready === 1) Ready = 0;
+  if (Make === 1 && Ready === 0) {
+    Make = 0;
+    Ready = 1;
   }
+  if (Line > 0 && Make === 0) {
+    Line -= 1;
+    Make = 1;
+  }
+  return { Line, Make, Ready };
+}
+
+export function tickSystems(_id: string, state: SimState, kind: SystemsKind = "pipeline"): SimState {
+  if (kind === "pipeline") return tickPipeline(state);
+  return state;
 }
 
 export function simulateToT2(ex: SystemsExercise): SimState[] {
   const t0 = { ...ex.initial };
-  const t1 = tickSystems(ex.id, t0);
-  const t2 = tickSystems(ex.id, t1);
+  const t1 = tickSystems(ex.id, t0, ex.kind);
+  const t2 = tickSystems(ex.id, t1, ex.kind);
   return [t0, t1, t2];
 }
 

@@ -3,76 +3,293 @@ export type RebuildExercise = {
   title: string;
   setting: string;
   prompt: string;
-  constraints: string[];
-  reference: string;
+  example: string;
+  hook: string;
+  habits: string[];
+  essentials: string[];
+  blocks: { id: string; title: string; gold: boolean }[];
 };
 
+function r(
+  id: string,
+  title: string,
+  setting: string,
+  prompt: string,
+  hook: string,
+  example: string,
+  habits: string[],
+  blocks: [string, boolean][],
+): RebuildExercise {
+  return {
+    id,
+    title,
+    setting,
+    prompt,
+    example,
+    hook,
+    habits,
+    essentials: blocks.map(([title]) => title),
+    blocks: blocks.map(([title, gold], i) => ({
+      id: `${id}-b${i + 1}`,
+      title,
+      gold,
+    })),
+  };
+}
+
 export const REBUILDS: RebuildExercise[] = [
-  {
-    id: "heat-pump",
-    title: "Heat Pump",
-    setting: "Mechanism from scratch",
-    prompt:
-      "Explain how a vapor-compression heat pump moves heat from a cold space to a warm space using less electrical energy than the heat delivered. Start from the working fluid and the four hardware pieces. No slogans. Name the state of the fluid at each step.",
-    constraints: [
-      "You may assume an ideal cycle, but say where real machines leak efficiency.",
-      "Do not lean on 'it just pumps heat' without a pressure story.",
+  r(
+    "hotel-checkin",
+    "Hotel Check-In",
+    "Front desk",
+    "Tap 4 habits to drop. Then pick the 3 blocks that still work.",
+    "Strip hotel check-in to 3 blocks.",
+    "Keep: ID, key, room. Drop: loyalty speech, upsell.",
+    [
+      "Read the loyalty script",
+      "Ask about every upgrade",
+      "Print a welcome booklet",
+      "Wait for a manager stamp",
     ],
-    reference:
-      "A working fluid loops through four states. In the evaporator it is a low-pressure liquid-vapor mix. Heat from the cold side boils it; the vapor leaves slightly superheated. The compressor raises that vapor's pressure and temperature so it is now hotter than the warm sink; this is where most of the electrical work enters. In the condenser the high-pressure vapor dumps heat to the warm side and condenses to a liquid. An expansion valve (or capillary) drops the liquid's pressure; flashing cools it below the cold source so it can boil again. Heat is not created. Work raises the fluid's temperature enough to reject heat uphill. Real COP falls with a larger lift, with pressure drop in the lines, with compressor inefficiency, and with defrost. A heat pump is a refrigerator with the useful side flipped: same loop, opposite room of interest.",
-  },
-  {
-    id: "signatures",
-    title: "Public-Key Signatures",
-    setting: "Mechanism from scratch",
-    prompt:
-      "Rebuild how a public-key signature lets a stranger check that a message came from a key holder and was not altered, without a shared secret. Walk from keypair to verify. Say what is public, what must stay private, and what a forger still cannot do.",
-    constraints: [
-      "Hash-then-sign is allowed. Say why we hash.",
-      "You do not need a named curve. You do need the one-way trap.",
+    [
+      ["Photo ID", true],
+      ["Room key that opens the door", true],
+      ["Room number", true],
+      ["Scented lobby towel", false],
+      ["Chocolate on the pillow", false],
     ],
-    reference:
-      "A signer holds a keypair: a private exponent (or scalar) that never leaves the device, and a public key anyone may copy. To sign, the signer hashes the message to a fixed-size digest, then applies the private trapdoor to that digest, producing a signature blob. Verification uses only the public key, the message, and the blob: recompute the hash, run the public operation, and check that it matches the digest (or an equivalent check on the curve). Forgery without the private key is hard because inverting the public map is modeled as infeasible. Integrity comes from the hash: a flipped bit in the message yields a different digest, so the check fails. Public-key encryption is a different use of similar math (anyone encrypts, only the holder decrypts). Signatures flip the confidentiality direction: only the holder can produce, anyone can check. Replay and identity still need context (what was signed, and whose public key this is).",
-  },
-  {
-    id: "station-keeping",
-    title: "Orbital Station-Keeping",
-    setting: "Mechanism from scratch",
-    prompt:
-      "Rebuild why a satellite in a 'fixed' GEO slot, or a tight LEO plane, still has to burn. Start from the forces that walk it off station, then the sensing and the small maneuvers that put it back. Keep the propellant budget in view.",
-    constraints: [
-      "GEO and LEO may differ. Pick one and be explicit, or contrast both.",
-      "Attitude control is not station-keeping unless you say how they couple.",
+  ),
+  r(
+    "grocery-checkout",
+    "Grocery Checkout",
+    "Busy store",
+    "Tap 4 habits to drop. Then pick the 3 blocks that still work.",
+    "Rebuild grocery checkout from 3 blocks.",
+    "Keep: scan, pay, bag. Drop: paper ads.",
+    [
+      "Hand out paper coupons",
+      "Ask about a store card twice",
+      "Print a long receipt",
+      "Offer a branded tote",
     ],
-    reference:
-      "Keplerian orbits are a first cut. Real Earth gravity is lumpy (J2 and higher), the Sun and Moon tug, solar radiation pressure pushes on area, and in LEO residual atmosphere drags. In GEO those perturbations walk a slot in longitude and inclination: the satellite would leave its assigned box. In LEO, drag lowers perigee and differential drag splits a constellation. Station-keeping senses state (GNSS, ranging, or ground angles), predicts the walk, and fires small delta-v (chemical, electric, or cold gas) to cancel the secular terms, often as paired burns so eccentricity does not grow. Inclination (north-south) in GEO is the expensive axis; east-west is cheaper but tighter legally. Propellant, or electric power and thruster life, is the clock on the mission. Missed burns do not immediately fall out of the sky; they accumulate until the box or the plane is lost. Collision-avoidance burns are extra, not the routine keep-in-box plan.",
-  },
-  {
-    id: "tcp-cc",
-    title: "TCP Congestion Control",
-    setting: "Mechanism from scratch",
-    prompt:
-      "Rebuild how classic TCP decides how fast to send without a message from the routers about queue depth. Start from the window, the ACK clock, slow start, and what a loss event means. Then say what breaks when the path is wireless or a long fat pipe.",
-    constraints: [
-      "You may name Reno, CUBIC, or BBR as a variant, but first explain the shared idea.",
-      "Flow control (receiver window) is not congestion control. Separate them.",
+    [
+      ["Scan each item", true],
+      ["Take payment", true],
+      ["Bag the food", true],
+      ["Play store radio ads", false],
+      ["Stamp a punch card", false],
     ],
-    reference:
-      "The sender maintains a congestion window (cwnd): how much unacked data may be in flight. ACKs clock new sends. Slow start grows cwnd exponentially (roughly doubling per RTT) to probe capacity. After a threshold, congestion avoidance grows much more slowly (about one MSS per RTT in Reno). A timeout or triple-duplicate ACK is treated as a congestion signal: the network dropped or severely delayed a packet, so cwnd is cut (multiplicative decrease) and the sender slows down. Fast retransmit / fast recovery avoid waiting a full timeout when duplicates suggest a single hole. Flow control is a separate receiver window so the sender does not overrun the far buffer. Classic loss-based control mistakes wireless errors and bufferbloat for congestion, underfills long fat pipes after a cut, and fights itself in synchronized flows. Delay- and model-based variants (CUBIC, BBR) change the growth rule or estimate bottleneck bandwidth, but still live on a closed loop of send, sense, and back off.",
-  },
-  {
-    id: "gps-fix",
-    title: "GPS Fix",
-    setting: "Mechanism from scratch",
-    prompt:
-      "Rebuild how a receiver on Earth gets a position from satellites it does not command. Start from time of flight and why a cheap clock still works. Get to four satellites without waving at 'trilateration' as a magic word.",
-    constraints: [
-      "Mention that the satellites carry good clocks and the receiver does not.",
-      "Ionosphere and geometry (DOP) belong in the gap list, not the core loop.",
+  ),
+  r(
+    "doctor-wait",
+    "Doctor Waiting Room",
+    "Clinic",
+    "Tap 4 habits to drop. Then pick the 3 blocks that still work.",
+    "Rebuild a clinic wait from 3 blocks.",
+    "Keep: check in, wait list, call name. Drop: TV ads.",
+    [
+      "Loop TV ads",
+      "Fill a 4-page paper form twice",
+      "Hide the wait time",
+      "Stack old magazines",
     ],
-    reference:
-      "Each satellite broadcasts its ephemeris and the time the signal left, on a known code. The receiver copies the code and measures delay, which is range plus the receiver's clock error (a pseudorange). Three perfect ranges would intersect at a point if the receiver clock were perfect; it is not, so a fourth satellite supplies the extra unknown (receiver time offset). Solving the four pseudorange equations yields x, y, z, and clock bias. The satellites' clocks are steered from the ground; relativity is corrected in the broadcast model. After the first fix, tracking continues by following code and carrier. Geometric dilution of precision says clustered satellites give a sloppy intersection. Ionosphere, troposphere, multipath, and spoofing all bias delay. The core loop is still: measure four delays, subtract a shared clock error, intersect.",
-  },
+    [
+      ["Confirm the appointment", true],
+      ["A visible wait list", true],
+      ["Call the patient by name", true],
+      ["A fish tank", false],
+      ["A gift shop", false],
+    ],
+  ),
+  r(
+    "gym-membership",
+    "Gym Membership",
+    "Local gym",
+    "Tap 4 habits to drop. Then pick the 3 blocks that still work.",
+    "Rebuild a gym from 3 blocks.",
+    "Keep: door, floor, shower. Drop: smoothie upsell.",
+    [
+      "Hard-sell a smoothie plan",
+      "Lock classes behind an app",
+      "Photo every visit for social",
+      "Force a 24-month contract",
+    ],
+    [
+      ["A door that opens for members", true],
+      ["A floor with weights", true],
+      ["A working shower", true],
+      ["A branded water bottle", false],
+      ["A lobby TV wall", false],
+    ],
+  ),
+  r(
+    "airline-boarding",
+    "Airline Boarding",
+    "Gate 22",
+    "Tap 4 habits to drop. Then pick the 3 blocks that still work.",
+    "Rebuild boarding from 3 blocks.",
+    "Keep: ticket, seat, bag size. Drop: 12 groups.",
+    [
+      "Call 12 boarding groups",
+      "Sell extra legroom at the gate",
+      "Play a 4-minute safety video twice",
+      "Queue people in a snake with no signs",
+    ],
+    [
+      ["A valid ticket", true],
+      ["A seat number", true],
+      ["A bag that fits", true],
+      ["A souvenir pin", false],
+      ["A lounge coupon", false],
+    ],
+  ),
+  r(
+    "restaurant-order",
+    "Restaurant Ordering",
+    "Weeknight",
+    "Tap 4 habits to drop. Then pick the 3 blocks that still work.",
+    "Rebuild ordering from 3 blocks.",
+    "Keep: menu, order, pay. Drop: upsell dessert twice.",
+    [
+      "Read specials from a long card",
+      "Upsell dessert twice",
+      "Ask for a review at the table",
+      "Hide prices in a QR maze",
+    ],
+    [
+      ["A readable menu", true],
+      ["A way to place the order", true],
+      ["A way to pay", true],
+      ["A table candle show", false],
+      ["A branded selfie wall", false],
+    ],
+  ),
+  r(
+    "apartment-rent",
+    "Apartment Renting",
+    "City listing",
+    "Tap 4 habits to drop. Then pick the 3 blocks that still work.",
+    "Rebuild renting from 3 blocks.",
+    "Keep: price, keys, lease. Drop: staged fruit bowls.",
+    [
+      "Stage fruit bowls for photos",
+      "Hide the real rent in fees",
+      "Require a 20-page bio",
+      "Show the unit at night only",
+    ],
+    [
+      ["Clear monthly price", true],
+      ["Keys that work", true],
+      ["A signed lease", true],
+      ["A virtual doorman app", false],
+      ["A rooftop yoga pitch", false],
+    ],
+  ),
+  r(
+    "daily-commute",
+    "Daily Commute",
+    "Home to work",
+    "Tap 4 habits to drop. Then pick the 3 blocks that still work.",
+    "Rebuild a commute from 3 blocks.",
+    "Keep: leave time, route, arrive. Drop: 6 app pings.",
+    [
+      "Check 4 traffic apps",
+      "Stop for a third coffee",
+      "Replay the same podcast twice",
+      "Change routes for no reason",
+    ],
+    [
+      ["A leave-by time", true],
+      ["One chosen route", true],
+      ["A way to arrive", true],
+      ["A dashboard figurine", false],
+      ["A loyalty coffee stamp", false],
+    ],
+  ),
+  r(
+    "job-interview",
+    "Job Interview",
+    "Conference room",
+    "Tap 4 habits to drop. Then pick the 3 blocks that still work.",
+    "Rebuild an interview from 3 blocks.",
+    "Keep: role, proof, next step. Drop: trick questions.",
+    [
+      "Ask trick riddles",
+      "Talk for 20 minutes first",
+      "Judge the handshake only",
+      "Skip explaining the job",
+    ],
+    [
+      ["What the role is", true],
+      ["Proof they can do it", true],
+      ["A clear next step", true],
+      ["A branded notepad gift", false],
+      ["A personality quiz", false],
+    ],
+  ),
+  r(
+    "parent-teacher",
+    "Parent-Teacher Talk",
+    "10 minutes",
+    "Tap 4 habits to drop. Then pick the 3 blocks that still work.",
+    "Rebuild a conference from 3 blocks.",
+    "Keep: one win, one gap, one plan. Drop: grade dumps.",
+    [
+      "Read every grade aloud",
+      "Blame the child for 8 minutes",
+      "Skip a next step",
+      "Talk only about the class pet",
+    ],
+    [
+      ["One thing going well", true],
+      ["One gap to work on", true],
+      ["One plan for next week", true],
+      ["A class T-shirt sale", false],
+      ["A long slideshow", false],
+    ],
+  ),
+  r(
+    "laundry-day",
+    "Laundry Day",
+    "One load",
+    "Tap 4 habits to drop. Then pick the 3 blocks that still work.",
+    "Rebuild laundry from 3 blocks.",
+    "Keep: sort, wash, dry. Drop: 12 detergent types.",
+    [
+      "Buy 12 detergents",
+      "Iron every sock",
+      "Wash one shirt alone",
+      "Leave wet clothes overnight",
+    ],
+    [
+      ["Sort dirty from clean", true],
+      ["Run a wash", true],
+      ["Dry and put away", true],
+      ["Scent beads", false],
+      ["A folding video", false],
+    ],
+  ),
+  r(
+    "movie-night",
+    "Movie Night at Home",
+    "Friday",
+    "Tap 4 habits to drop. Then pick the 3 blocks that still work.",
+    "Rebuild movie night from 3 blocks.",
+    "Keep: pick a film, start, sit. Drop: 40-minute scroll.",
+    [
+      "Scroll 40 minutes",
+      "Argue over snacks first",
+      "Pause for every phone ping",
+      "Start three films then quit",
+    ],
+    [
+      ["Pick one film", true],
+      ["Press play", true],
+      ["Sit through it", true],
+      ["A surround-sound demo", false],
+      ["A themed popcorn bar", false],
+    ],
+  ),
 ];
 
 export function getRebuild(id: string): RebuildExercise | undefined {
