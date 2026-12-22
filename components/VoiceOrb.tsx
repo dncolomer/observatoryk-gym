@@ -26,14 +26,14 @@ export function VoiceOrb({
 
   return (
     <div
-      className={`flex h-14 w-full shrink-0 items-center justify-center rounded-2xl ${
+      className={`flex h-12 w-full shrink-0 items-center justify-center rounded-2xl ${
         live
           ? "bg-[rgba(77,166,255,0.08)] shadow-[inset_0_0_24px_rgba(77,166,255,0.18)]"
           : "bg-bg-elev"
       }`}
       aria-label={live ? "Microphone active" : "Microphone idle"}
     >
-      <div className="flex h-9 items-end gap-[3px]" aria-hidden>
+      <div className="flex h-7 items-end gap-[2px]" aria-hidden>
         {bars.map((b, i) => {
           const idle = 0.22 + (Math.sin(i * 0.55) + 1) * 0.08;
           const amp = live

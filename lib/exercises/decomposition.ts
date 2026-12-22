@@ -1,7 +1,9 @@
-export type DecompRef = {
-  parts: string[];
-  constraints: string[];
-  failures: string[];
+export type DecompBucket = "first" | "next" | "skip";
+
+export type DecompPiece = {
+  id: string;
+  label: string;
+  suggested: DecompBucket;
 };
 
 export type DecompExercise = {
@@ -9,63 +11,74 @@ export type DecompExercise = {
   title: string;
   setting: string;
   prompt: string;
-  hint: string;
   example: string;
-  reference: DecompRef;
+  pieces: DecompPiece[];
 };
 
 export const DECOMPOSITIONS: DecompExercise[] = [
   {
-    id: "dinner-10",
-    title: "Dinner for 10",
-    setting: "2 hours, your kitchen",
-    prompt: "Dinner for 10. Two hours. Break it down.",
-    hint: "Food, space, time, and people.",
-    example: "Parts, limits, risks. Example: oven, 2 hours, a late guest.",
-    reference: {
-      parts: ["Menu and shop list", "Cook path and oven slots", "Table, seats, plates", "Guests and timing"],
-      constraints: ["Only 2 hours", "One oven", "Seats for 10", "One cook, maybe a helper"],
-      failures: ["Dish not done together", "Not enough seats", "Someone cannot eat the food", "Kitchen bottleneck"],
-    },
+    id: "dinner-30",
+    title: "Dinner for 30",
+    setting: "Tonight, your place",
+    prompt:
+      "You're hosting 30 people tonight. Sort each piece into first, next, or skip.",
+    example: "Swipe or tap First, Next, or Skip. Example: stew first, flowers skip.",
+    pieces: [
+      { id: "menu", label: "One-pot stew for 30", suggested: "first" },
+      { id: "shop", label: "Shop list and pickup", suggested: "first" },
+      { id: "seats", label: "Borrow extra chairs", suggested: "next" },
+      { id: "plates", label: "Plates, cups, serving spoons", suggested: "next" },
+      { id: "flowers", label: "Fresh flower centerpieces", suggested: "skip" },
+      { id: "dessert", label: "Homemade three-layer cake", suggested: "skip" },
+    ],
   },
   {
     id: "move-weekend",
     title: "Move in a Weekend",
     setting: "Old place to new place",
-    prompt: "Move apartments in one weekend. Break it down.",
-    hint: "Boxes, van, keys, and sleep.",
-    example: "Parts, limits, risks. Example: boxes, Sunday night, rain.",
-    reference: {
-      parts: ["Pack rooms", "Van or friends cars", "Keys and building access", "Clean old place"],
-      constraints: ["Saturday plus Sunday only", "Elevator or stairs", "Sleep somewhere Sunday night"],
-      failures: ["Too many boxes for the van", "Keys not ready", "Building closed hours", "No food or water mid-day"],
-    },
+    prompt:
+      "You're moving apartments this weekend. Sort each piece into first, next, or skip.",
+    example: "Keys and van first. Fancy wall art can skip.",
+    pieces: [
+      { id: "boxes", label: "Pack kitchen and clothes", suggested: "first" },
+      { id: "van", label: "Book a van and helpers", suggested: "first" },
+      { id: "keys", label: "New keys and elevator time", suggested: "first" },
+      { id: "clean", label: "Quick clean of the old place", suggested: "next" },
+      { id: "art", label: "Hang every picture this weekend", suggested: "skip" },
+      { id: "paint", label: "Repaint the new living room", suggested: "skip" },
+    ],
   },
   {
-    id: "carry-on-trip",
-    title: "3-Day Carry-On Trip",
-    setting: "One bag, three days",
-    prompt: "3-day trip. One carry-on. Break it down.",
-    hint: "Clothes, chargers, and what you cannot buy there.",
-    example: "Parts, limits, risks. Example: clothes, bag size, lost charger.",
-    reference: {
-      parts: ["Clothes for 3 days", "Toiletries that pass security", "IDs, tickets, money", "Phone charger"],
-      constraints: ["One bag", "Liquid rules", "Weather at the destination"],
-      failures: ["Bag overweight", "Forgot charger", "Wrong weather clothes", "Meds left at home"],
-    },
+    id: "morning-routine",
+    title: "Slow Morning Fix",
+    setting: "Weekday, 7am crunch",
+    prompt:
+      "Your weekday morning always runs late. Sort each piece into first, next, or skip.",
+    example: "Clothes and bag first. Extra phone scroll can skip.",
+    pieces: [
+      { id: "clothes", label: "Lay out clothes the night before", suggested: "first" },
+      { id: "bag", label: "Pack bag and keys by the door", suggested: "first" },
+      { id: "breakfast", label: "Same 5-minute breakfast", suggested: "next" },
+      { id: "kids", label: "Kids lunches in the fridge", suggested: "next" },
+      { id: "scroll", label: "Twenty minutes of phone in bed", suggested: "skip" },
+      { id: "ironing", label: "Iron a fresh shirt every morning", suggested: "skip" },
+    ],
   },
   {
-    id: "weekend-stand",
-    title: "Weekend Neighborhood Stand",
+    id: "weekend-workshop",
+    title: "Weekend Workshop",
     setting: "Saturday plus Sunday",
-    prompt: "Neighborhood weekend stand. Break it down.",
-    hint: "Stuff to sell, cash, weather, and help.",
-    example: "Parts, limits, risks. Example: table, Sunday 4pm, rain.",
-    reference: {
-      parts: ["Table and sign", "Things to sell", "Cash and change", "One helper"],
-      constraints: ["Two days only", "Sidewalk space", "Weather", "You cannot leave the table"],
-      failures: ["Rain with no cover", "No change for a twenty", "Sold out too early", "Nobody knows you are there"],
-    },
+    prompt:
+      "You're launching a weekend workshop. Sort each piece into first, next, or skip.",
+    example: "Room and sign-up first. Fancy printed binders can skip.",
+    pieces: [
+      { id: "room", label: "Book a room and chairs", suggested: "first" },
+      { id: "signup", label: "Simple sign-up link", suggested: "first" },
+      { id: "plan", label: "Two-hour session outline", suggested: "next" },
+      { id: "snacks", label: "Water and cheap snacks", suggested: "next" },
+      { id: "binders", label: "Custom printed binders", suggested: "skip" },
+      { id: "video", label: "Pro video crew for day one", suggested: "skip" },
+    ],
   },
 ];
 

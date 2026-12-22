@@ -1,145 +1,74 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Screen } from "@/components/Screen";
 import { SetComplete } from "@/components/SetComplete";
-import { TranscriptPane, WorkoutHeader } from "@/components/WorkoutChrome";
-import { VoiceOrb } from "@/components/VoiceOrb";
+import { WorkoutShell } from "@/components/WorkoutChrome";
+import {
+  FERMI_LOG_MAX,
+  FERMI_LOG_MIN,
+  formatGuess,
+  guessFromLog,
+  LogSlider,
+} from "@/components/LogSlider";
 import { useGym } from "@/components/GymProvider";
-import type { DecompExercise } from "@/lib/exercises/decomposition";
+import type { DecompBucket, DecompExercise } from "@/lib/exercises/decomposition";
 import type { FermiExercise } from "@/lib/exercises/fermi";
 import type { RebuildExercise } from "@/lib/exercises/rebuild";
 import { withBasePath } from "@/lib/paths";
-import { gymAudio } from "@/lib/audio";
-import { loadQuiet, loggedMinutes, saveQuiet } from "@/lib/session";
-import { useThinkOutLoud } from "@/lib/useThinkOutLoud";
+import { loggedMinutes } from "@/lib/session";
+import { formatElapsed, useWorkoutClock } from "@/lib/useWorkoutClock";
 import type { BoundMinutes, LiftId, Rpe } from "@/lib/types";
 
-function useBoundClock(bound: BoundMinutes, stopped: boolean) {
-  const [remaining, setRemaining] = useState(bound * 60 * 1000);
-  const [started] = useState(() => Date.now());
-  useEffect(() => {
-    if (stopped) return;
-    const id = window.setInterval(() => {
-      setRemaining((r) => Math.max(0, r - 250));
-    }, 250);
-    return () => window.clearInterval(id);
-  }, [stopped]);
-  return { remaining, started };
-}
-
-function finishLabel(started: number) {
-  const s = Math.max(1, Math.round((Date.now() - started) / 1000));
-  return `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
-}
-
-function Shell({
-  bound,
-  children,
+function FinishOverlay({
+  started,
+  quiet,
+  voicePct,
   lift,
   exerciseId,
   title,
-  stage,
-  onCommit,
   extraNote,
   deltaLine,
 }: {
-  bound: BoundMinutes;
-  children: React.ReactNode;
+  started: number;
+  quiet: boolean;
+  voicePct: number;
   lift: LiftId;
   exerciseId: string;
   title: string;
-  stage: "work" | "review" | "celebrate";
-  onCommit: () => void;
   extraNote?: string;
   deltaLine?: string;
 }) {
   const router = useRouter();
   const { log } = useGym();
-  const [quiet, setQuiet] = useState(false);
-  const [celebrate, setCelebrate] = useState(false);
-  const clock = useBoundClock(bound, stage !== "work");
-  const voice = useThinkOutLoud({ active: stage === "work", quiet });
-
-  useEffect(() => {
-    setQuiet(loadQuiet());
-    void gymAudio.cue("start");
-  }, []);
-
   return (
-    <Screen>
-      <WorkoutHeader
-        remainingMs={clock.remaining}
-        quiet={quiet}
-        onToggleQuiet={() => {
-          const next = !quiet;
-          setQuiet(next);
-          saveQuiet(next);
-        }}
-      />
-      <div className="mt-2 flex min-h-0 flex-1 flex-col overflow-hidden">{children}</div>
-      <div className="mt-2 flex shrink-0 flex-col gap-2">
-        {!quiet && (
-          <VoiceOrb
-            bands={voice.bands}
-            level={voice.level}
-            speaking={voice.speaking}
-            status={voice.status}
-          />
-        )}
-        {quiet && (
-          <TranscriptPane value={voice.transcript} onChange={voice.setTranscript} />
-        )}
-        {stage === "work" && (
-          <button
-            type="button"
-            className="btn-primary min-h-12 w-full rounded-xl text-base"
-            onClick={() => {
-              voice.stopAndFinalize();
-              onCommit();
-            }}
-          >
-            Finish set
-          </button>
-        )}
-        {stage === "review" && !celebrate && (
-          <button
-            type="button"
-            className="btn-primary min-h-12 w-full rounded-xl text-base"
-            onClick={() => setCelebrate(true)}
-          >
-            Rate this set
-          </button>
-        )}
-      </div>
-      {(stage === "celebrate" || celebrate) && (
-        <SetComplete
-          elapsedLabel={finishLabel(clock.started)}
-          voicePct={quiet ? null : voice.voiceActiveRatio}
-          deltaLine={deltaLine}
-          onRpe={(rpe: Rpe) => {
-            const durationMin = loggedMinutes(clock.started);
-            log({
-              id: crypto.randomUUID(),
-              at: new Date().toISOString(),
-              lift,
-              exerciseId,
-              title,
-              durationMin,
-              rpe,
-              kind: "in-app",
-              note: [voice.transcript, extraNote].filter(Boolean).join("\n\n") || undefined,
-            });
-            router.push(withBasePath("/"));
-          }}
-        />
-      )}
-    </Screen>
+    <SetComplete
+      elapsedLabel={formatElapsed(started)}
+      voicePct={quiet ? null : voicePct}
+      deltaLine={deltaLine}
+      onRpe={(rpe: Rpe) => {
+        log({
+          id: crypto.randomUUID(),
+          at: new Date().toISOString(),
+          lift,
+          exerciseId,
+          title,
+          durationMin: loggedMinutes(started),
+          rpe,
+          kind: "in-app",
+          note: extraNote,
+        });
+        router.push(withBasePath("/"));
+      }}
+    />
   );
 }
 
-const DECOMP_STEPS = ["Parts", "Limits", "Risks"] as const;
+const BUCKETS: { id: DecompBucket; label: string }[] = [
+  { id: "first", label: "First" },
+  { id: "next", label: "Next" },
+  { id: "skip", label: "Skip" },
+];
 
 export function DecompositionWorkout({
   ex,
@@ -148,115 +77,146 @@ export function DecompositionWorkout({
   ex: DecompExercise;
   bound: BoundMinutes;
 }) {
-  const [parts, setParts] = useState<string[]>([]);
-  const [limits, setLimits] = useState<string[]>([]);
-  const [failures, setFailures] = useState<string[]>([]);
-  const [step, setStep] = useState(0);
-  const [stage, setStage] = useState<"work" | "review" | "celebrate">("work");
-  const lists = [parts, limits, failures];
-  const setters = [setParts, setLimits, setFailures];
-  const [draft, setDraft] = useState("");
+  const [sort, setSort] = useState<Record<string, DecompBucket>>({});
+  const [cursor, setCursor] = useState(0);
+  const [history, setHistory] = useState<string[]>([]);
+  const [done, setDone] = useState(false);
+  const clock = useWorkoutClock(bound, done);
+  const start = useRef({ x: 0, y: 0 });
 
-  const add = () => {
-    const v = draft.trim();
-    if (!v) return;
-    setters[step]((a) => (a.length >= 4 ? a : [...a, v]));
-    setDraft("");
+  const remaining = ex.pieces.filter((p) => !sort[p.id]);
+  const card = remaining[0];
+  const placed = ex.pieces.length - remaining.length;
+
+  const place = (id: string, bucket: DecompBucket) => {
+    setSort((s) => ({ ...s, [id]: bucket }));
+    setHistory((h) => [...h, id]);
+    setCursor((c) => c + 1);
+  };
+
+  const undo = () => {
+    const last = history[history.length - 1];
+    if (!last) return;
+    setHistory((h) => h.slice(0, -1));
+    setSort((s) => {
+      const n = { ...s };
+      delete n[last];
+      return n;
+    });
+    setCursor((c) => Math.max(0, c - 1));
+  };
+
+  const counts = {
+    first: Object.values(sort).filter((v) => v === "first").length,
+    next: Object.values(sort).filter((v) => v === "next").length,
+    skip: Object.values(sort).filter((v) => v === "skip").length,
   };
 
   return (
-    <Shell
-      bound={bound}
-      lift="decomposition"
-      exerciseId={ex.id}
-      title={ex.title}
-      stage={stage}
-      onCommit={() => setStage("review")}
-      extraNote={`Parts: ${parts.join("; ")} | Limits: ${limits.join("; ")} | Risks: ${failures.join("; ")}`}
-    >
-      <p className="shrink-0 text-2xl font-semibold leading-snug text-[#f2f7ff] sm:text-3xl">
-        {ex.prompt}
-      </p>
-      {stage === "work" ? (
-        <>
-          <div className="mt-2.5 flex shrink-0 gap-2">
-            {DECOMP_STEPS.map((label, i) => (
+    <div className="relative h-[var(--gym-h)] max-h-[var(--gym-h)] overflow-hidden">
+      <WorkoutShell
+        remainingMs={clock.remaining}
+        quiet={clock.quiet}
+        onToggleQuiet={clock.toggleQuiet}
+        kicker={`Decomposition · ${ex.title}`}
+        prompt={ex.prompt}
+        cta="Finish set"
+        ctaDisabled={remaining.length > 0}
+        onCta={() => {
+          clock.voice.stopAndFinalize();
+          setDone(true);
+        }}
+        voice={clock.voice}
+      >
+        <div className="flex min-h-0 flex-1 flex-col">
+          {card ? (
+            <div
+              className="flex min-h-0 flex-1 touch-none flex-col items-center justify-center"
+              onPointerDown={(e) => {
+                start.current = { x: e.clientX, y: e.clientY };
+              }}
+              onPointerUp={(e) => {
+                const dx = e.clientX - start.current.x;
+                const dy = e.clientY - start.current.y;
+                if (Math.abs(dx) < 48 && Math.abs(dy) < 48) return;
+                if (Math.abs(dy) > Math.abs(dx) && dy < -48) place(card.id, "skip");
+                else if (dx > 48) place(card.id, "first");
+                else if (dx < -48) place(card.id, "next");
+              }}
+            >
+              <div className="mb-2 flex w-full items-center justify-between">
+                <p className="text-xs font-medium text-muted">
+                  {Math.min(placed + 1, ex.pieces.length)} / {ex.pieces.length}
+                </p>
+                <button
+                  type="button"
+                  onClick={undo}
+                  disabled={history.length === 0}
+                  className="min-h-12 px-3 text-sm font-medium text-accent-light disabled:opacity-30"
+                >
+                  Undo
+                </button>
+              </div>
+              <div className="flex min-h-0 w-full flex-1 items-stretch">
+                <div className="flex w-full flex-1 items-center justify-center rounded-3xl border border-[rgba(124,200,255,0.32)] bg-surface px-4 text-center shadow-[0_12px_40px_rgba(0,0,0,0.35)]">
+                  <p className="text-[22px] font-semibold leading-snug text-[#f2f7ff]">
+                    {card.label}
+                  </p>
+                </div>
+              </div>
+            </div>
+          ) : (
+            <div className="grid min-h-0 flex-1 grid-cols-3 gap-2">
+              {BUCKETS.map((b) => (
+                <div
+                  key={b.id}
+                  className="flex min-h-0 flex-col overflow-hidden rounded-2xl border border-[rgba(124,200,255,0.2)] bg-surface p-2"
+                >
+                  <p className="text-[11px] font-semibold uppercase tracking-wider text-accent-light">
+                    {b.label}
+                  </p>
+                  <ul className="mt-1 space-y-1 overflow-hidden text-[12px] leading-snug text-text">
+                    {ex.pieces
+                      .filter((p) => sort[p.id] === b.id)
+                      .map((p) => (
+                        <li key={p.id} className="truncate">
+                          {p.label}
+                        </li>
+                      ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
+          )}
+
+          <div className="mt-2 grid shrink-0 grid-cols-3 gap-2">
+            {BUCKETS.map((b) => (
               <button
-                key={label}
+                key={b.id}
                 type="button"
-                onClick={() => {
-                  setStep(i);
-                  setDraft("");
-                }}
-                className={`min-h-10 flex-1 rounded-xl text-sm font-medium ${
-                  step === i ? "pill-on" : "pill"
-                }`}
+                disabled={!card}
+                onClick={() => card && place(card.id, b.id)}
+                className="pill-on flex min-h-12 flex-col items-center justify-center rounded-2xl text-sm font-semibold disabled:opacity-40"
               >
-                {label} {lists[i].length > 0 ? `(${lists[i].length})` : ""}
+                {b.label}
+                <span className="text-[11px] font-medium text-accent-ice">{counts[b.id]}</span>
               </button>
             ))}
           </div>
-          <ul className="mt-2.5 min-h-0 flex-1 space-y-1.5 overflow-hidden">
-            {lists[step].length === 0 ? (
-              <li className="flex h-full items-center justify-center rounded-xl border border-dashed border-[rgba(124,200,255,0.18)] px-4 text-center text-sm text-muted">
-                Add up to 4 quick items for {DECOMP_STEPS[step].toLowerCase()}.
-              </li>
-            ) : (
-              lists[step].map((it, i) => (
-                <li
-                  key={`${it}-${i}`}
-                  className="panel flex items-center justify-between gap-2 rounded-xl px-3.5 py-2 text-sm text-text"
-                >
-                  <span className="truncate">{it}</span>
-                  <button
-                    type="button"
-                    className="px-1 text-base text-muted hover:text-text"
-                    onClick={() => setters[step]((a) => a.filter((_, j) => j !== i))}
-                    aria-label="Remove"
-                  >
-                    ×
-                  </button>
-                </li>
-              ))
-            )}
-          </ul>
-          <form
-            className="mt-2 flex shrink-0 gap-2"
-            onSubmit={(e) => {
-              e.preventDefault();
-              add();
-            }}
-          >
-            <input
-              value={draft}
-              onChange={(e) => setDraft(e.target.value)}
-              className="input-dark min-h-11 flex-1 rounded-xl px-3 text-sm"
-              placeholder={`Add ${DECOMP_STEPS[step].toLowerCase()}...`}
-            />
-            <button type="submit" className="pill-on min-h-11 rounded-xl px-4 text-sm font-semibold">
-              Add
-            </button>
-          </form>
-        </>
-      ) : (
-        <div className="panel mt-2.5 min-h-0 flex-1 overflow-hidden rounded-2xl p-4">
-          <p className="text-sm font-semibold uppercase tracking-wider text-accent-light">
-            Reference checklist
-          </p>
-          <RefList title="Parts" items={ex.reference.parts} />
-          <RefList title="Limits" items={ex.reference.constraints} />
-          <RefList title="What could go wrong" items={ex.reference.failures} />
         </div>
+      </WorkoutShell>
+      {done && (
+        <FinishOverlay
+          started={clock.started}
+          quiet={clock.quiet}
+          voicePct={clock.voice.voiceActiveRatio}
+          lift="decomposition"
+          exerciseId={ex.id}
+          title={ex.title}
+          extraNote={ex.pieces.map((p) => `${sort[p.id]}: ${p.label}`).join("; ")}
+          deltaLine={`${cursor} cards sorted`}
+        />
       )}
-    </Shell>
-  );
-}
-
-function RefList({ title, items }: { title: string; items: string[] }) {
-  return (
-    <div className="mt-2.5">
-      <h4 className="text-xs font-semibold uppercase tracking-wider text-muted">{title}</h4>
-      <p className="mt-0.5 text-sm leading-snug text-text">{items.slice(0, 3).join(" · ")}</p>
     </div>
   );
 }
@@ -268,61 +228,98 @@ export function RebuildWorkout({
   ex: RebuildExercise;
   bound: BoundMinutes;
 }) {
-  const [stage, setStage] = useState<"work" | "review" | "celebrate">("work");
-  const [pane, setPane] = useState<"yours" | "ref">("ref");
+  const [stripped, setStripped] = useState<string[]>([]);
+  const [kept, setKept] = useState<string[]>([]);
+  const [done, setDone] = useState(false);
+  const clock = useWorkoutClock(bound, done);
+
+  const toggleKeep = (item: string) => {
+    setKept((k) => {
+      if (k.includes(item)) return k.filter((x) => x !== item);
+      if (k.length >= 3) return k;
+      return [...k, item];
+    });
+  };
 
   return (
-    <Shell
-      bound={bound}
-      lift="rebuild"
-      exerciseId={ex.id}
-      title={ex.title}
-      stage={stage}
-      onCommit={() => setStage("review")}
-    >
-      <p className="shrink-0 text-2xl font-semibold leading-snug text-[#f2f7ff] sm:text-3xl">
-        {ex.prompt}
-      </p>
-      {stage === "work" ? (
-        <div className="mt-3 min-h-0 flex-1" />
-      ) : (
-        <>
-          <div className="mt-2.5 flex shrink-0 gap-2">
-            <button
-              type="button"
-              onClick={() => setPane("yours")}
-              className={`min-h-10 flex-1 rounded-xl text-sm font-medium ${
-                pane === "yours" ? "pill-on" : "pill"
-              }`}
-            >
-              Your notes
-            </button>
-            <button
-              type="button"
-              onClick={() => setPane("ref")}
-              className={`min-h-10 flex-1 rounded-xl text-sm font-medium ${
-                pane === "ref" ? "pill-on" : "pill"
-              }`}
-            >
-              Key points
-            </button>
+    <div className="relative h-[var(--gym-h)] max-h-[var(--gym-h)] overflow-hidden">
+      <WorkoutShell
+        remainingMs={clock.remaining}
+        quiet={clock.quiet}
+        onToggleQuiet={clock.toggleQuiet}
+        kicker={`First-Principles · ${ex.title}`}
+        prompt={ex.prompt}
+        cta="Lock rebuild"
+        ctaDisabled={kept.length !== 3}
+        onCta={() => {
+          clock.voice.stopAndFinalize();
+          setDone(true);
+        }}
+        voice={clock.voice}
+      >
+        <div className="flex min-h-0 flex-1 flex-col gap-2">
+          <div className="flex min-h-0 flex-[1.1] flex-col overflow-hidden rounded-2xl border border-[rgba(124,200,255,0.2)] bg-surface p-2.5">
+            <p className="shrink-0 text-[11px] font-semibold uppercase tracking-wider text-accent-light">
+              Strip habits
+            </p>
+            <div className="mt-2 flex min-h-0 flex-1 flex-wrap content-stretch gap-2">
+              {ex.habits.map((h) => {
+                const off = stripped.includes(h);
+                return (
+                  <button
+                    key={h}
+                    type="button"
+                    onClick={() =>
+                      setStripped((s) => (off ? s.filter((x) => x !== h) : [...s, h]))
+                    }
+                    className={`min-h-12 flex-1 basis-[46%] rounded-2xl px-3 text-left text-sm font-medium ${
+                      off
+                        ? "bg-bg-elev text-muted line-through opacity-55"
+                        : "pill-on"
+                    }`}
+                  >
+                    {h}
+                  </button>
+                );
+              })}
+            </div>
           </div>
-          <div className="panel mt-2.5 min-h-0 flex-1 overflow-hidden rounded-2xl p-4">
-            {pane === "yours" ? (
-              <p className="text-[15px] leading-relaxed text-text">
-                You talked this one through out loud.
-              </p>
-            ) : (
-              <ul className="space-y-2.5 text-[15px] leading-relaxed text-text">
-                {ex.reference.map((b) => (
-                  <li key={b}>• {b}</li>
-                ))}
-              </ul>
-            )}
+          <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-2xl border border-[rgba(124,200,255,0.2)] bg-surface p-2.5">
+            <p className="shrink-0 text-[11px] font-semibold uppercase tracking-wider text-accent-light">
+              Keep 3 essentials · {kept.length}/3
+            </p>
+            <div className="mt-2 flex min-h-0 flex-1 flex-wrap content-stretch gap-2">
+              {ex.essentials.map((h) => {
+                const on = kept.includes(h);
+                return (
+                  <button
+                    key={h}
+                    type="button"
+                    onClick={() => toggleKeep(h)}
+                    className={`min-h-12 flex-1 basis-[46%] rounded-2xl px-3 text-left text-sm font-semibold ${
+                      on ? "btn-primary" : "pill"
+                    }`}
+                  >
+                    {h}
+                  </button>
+                );
+              })}
+            </div>
           </div>
-        </>
+        </div>
+      </WorkoutShell>
+      {done && (
+        <FinishOverlay
+          started={clock.started}
+          quiet={clock.quiet}
+          voicePct={clock.voice.voiceActiveRatio}
+          lift="rebuild"
+          exerciseId={ex.id}
+          title={ex.title}
+          extraNote={`Kept: ${kept.join(", ")}`}
+        />
       )}
-    </Shell>
+    </div>
   );
 }
 
@@ -333,78 +330,87 @@ export function FermiWorkout({
   ex: FermiExercise;
   bound: BoundMinutes;
 }) {
-  const [low, setLow] = useState("");
-  const [best, setBest] = useState("");
-  const [high, setHigh] = useState("");
-  const [s1, setS1] = useState("");
-  const [s2, setS2] = useState("");
-  const [s3, setS3] = useState("");
-  const [stage, setStage] = useState<"work" | "review" | "celebrate">("work");
+  const [log10, setLog10] = useState(4);
+  const [locked, setLocked] = useState(false);
+  const [done, setDone] = useState(false);
+  const clock = useWorkoutClock(bound, done);
+  const n = guessFromLog(log10);
+
+  const nudge = (d: number) =>
+    setLog10((v) => Math.max(FERMI_LOG_MIN, Math.min(FERMI_LOG_MAX, v + d)));
 
   return (
-    <Shell
-      bound={bound}
-      lift="fermi"
-      exerciseId={ex.id}
-      title={ex.title}
-      stage={stage}
-      onCommit={() => setStage("review")}
-      extraNote={`${s1} | ${s2} | ${s3} | ${low} / ${best} / ${high} ${ex.unit}`}
-      deltaLine={ex.benchmarkLabel}
-    >
-      <p className="shrink-0 text-2xl font-semibold leading-snug text-[#f2f7ff] sm:text-3xl">
-        {ex.quantity}
-      </p>
-      {stage === "work" ? (
-        <>
-          <div className="mt-2.5 grid min-h-0 flex-1 grid-rows-3 gap-2">
+    <div className="relative h-[var(--gym-h)] max-h-[var(--gym-h)] overflow-hidden">
+      <WorkoutShell
+        remainingMs={clock.remaining}
+        quiet={clock.quiet}
+        onToggleQuiet={clock.toggleQuiet}
+        kicker={`Fermi Estimation · ${ex.title}`}
+        prompt={ex.quantity}
+        cta={locked ? "Finish set" : "Lock in estimate"}
+        onCta={() => {
+          if (!locked) {
+            setLocked(true);
+            return;
+          }
+          clock.voice.stopAndFinalize();
+          setDone(true);
+        }}
+        voice={clock.voice}
+      >
+        <div className="flex min-h-0 flex-1 flex-col items-center justify-center">
+          <p className="font-mono text-[52px] font-bold leading-none tabular-nums text-[#f2f7ff]">
+            {formatGuess(n)}
+          </p>
+          <p className="mt-2 text-sm text-muted">
+            {ex.unit} · 100 to 10M
+          </p>
+          {locked && (
+            <p className="mt-2 text-sm font-medium text-accent-ice">{ex.benchmarkLabel}</p>
+          )}
+          <div className="mt-4 w-full px-1">
+            <LogSlider
+              log={log10}
+              onChange={(v) => {
+                if (!locked) setLog10(v);
+              }}
+              markerLog={locked ? ex.benchmarkLog10 : undefined}
+            />
+          </div>
+          <div className="mt-3 grid w-full grid-cols-4 gap-2">
             {(
               [
-                ["1", s1, setS1],
-                ["2", s2, setS2],
-                ["3", s3, setS3],
+                ["÷10", -1],
+                ["−", -0.1],
+                ["+", 0.1],
+                ["×10", 1],
               ] as const
-            ).map(([n, val, set]) => (
-              <label key={n} className="flex min-h-0 flex-col justify-center text-xs font-medium text-muted">
-                <span>Step {n}</span>
-                <input
-                  value={val}
-                  onChange={(e) => set(e.target.value)}
-                  placeholder={`Rough factor ${n}...`}
-                  className="input-dark mt-1 min-h-10 w-full rounded-xl px-3 text-sm"
-                />
-              </label>
+            ).map(([label, d]) => (
+              <button
+                key={label}
+                type="button"
+                disabled={locked}
+                onClick={() => nudge(d)}
+                className="pill-on min-h-12 rounded-2xl text-base font-semibold disabled:opacity-40"
+              >
+                {label}
+              </button>
             ))}
           </div>
-          <div className="mt-2.5 grid shrink-0 grid-cols-3 gap-2">
-            {(
-              [
-                ["Low", low, setLow],
-                ["Best", best, setBest],
-                ["High", high, setHigh],
-              ] as const
-            ).map(([label, val, set]) => (
-              <label key={label} className="text-xs font-medium text-muted">
-                <span>{label}</span>
-                <input
-                  value={val}
-                  onChange={(e) => set(e.target.value)}
-                  className="input-dark mt-1 min-h-10 w-full rounded-xl px-2.5 font-mono text-sm font-semibold text-accent-ice"
-                />
-              </label>
-            ))}
-          </div>
-        </>
-      ) : (
-        <div className="panel mt-2.5 min-h-0 flex-1 overflow-hidden rounded-2xl p-4">
-          <p className="text-lg font-bold text-accent-ice">{ex.benchmarkLabel}</p>
-          <ul className="mt-2.5 space-y-2 text-[15px] leading-relaxed text-text">
-            {ex.chain.map((c) => (
-              <li key={c}>• {c}</li>
-            ))}
-          </ul>
         </div>
+      </WorkoutShell>
+      {done && (
+        <FinishOverlay
+          started={clock.started}
+          quiet={clock.quiet}
+          voicePct={clock.voice.voiceActiveRatio}
+          lift="fermi"
+          exerciseId={ex.id}
+          title={ex.title}
+          extraNote={`${formatGuess(n)} ${ex.unit}`}
+          deltaLine={ex.benchmarkLabel}
+        />
       )}
-    </Shell>
+    </div>
   );
 }

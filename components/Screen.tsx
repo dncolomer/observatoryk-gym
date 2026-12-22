@@ -9,8 +9,8 @@ export function Screen({
 }) {
   return (
     <div
-      className={`mx-auto flex h-dvh max-h-dvh w-full flex-col overflow-hidden px-3.5 sm:px-6 pt-[max(0.75rem,env(safe-area-inset-top))] pb-[max(0.75rem,env(safe-area-inset-bottom))] ${
-        wide ? "max-w-5xl" : "max-w-2xl"
+      className={`relative mx-auto flex h-[var(--gym-h)] max-h-[var(--gym-h)] w-full flex-col overflow-hidden px-3.5 pt-[max(0.5rem,env(safe-area-inset-top))] pb-[max(0.5rem,env(safe-area-inset-bottom))] ${
+        wide ? "max-w-5xl sm:px-6" : "max-w-[390px] px-3.5"
       } ${className}`}
     >
       {children}

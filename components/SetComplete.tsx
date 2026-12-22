@@ -26,7 +26,7 @@ export function SetComplete({
     void gymAudio.cue("complete");
   }, []);
   return (
-    <div className="fixed inset-0 z-50 flex h-dvh max-h-dvh flex-col overflow-hidden bg-[#04080f] px-4 pt-[max(0.75rem,env(safe-area-inset-top))] pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+    <div className="absolute inset-0 z-50 flex h-full max-h-full flex-col overflow-hidden bg-[#04080f] px-4 pt-[max(0.75rem,env(safe-area-inset-top))] pb-[max(0.75rem,env(safe-area-inset-bottom))]">
       <div className="mx-auto flex h-full w-full max-w-md flex-col items-center justify-center text-center">
         <p className="font-mono text-6xl font-bold tracking-tight text-[#f2f7ff] sm:text-7xl">
           {elapsedLabel}

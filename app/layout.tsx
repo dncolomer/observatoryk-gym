@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
 import { GymProvider } from "@/components/GymProvider";
+import { PhoneGate } from "@/components/PhoneGate";
 import { RegisterSW } from "@/components/RegisterSW";
 import { getBasePath } from "@/lib/paths";
 import "./globals.css";
@@ -52,7 +53,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="h-dvh overflow-hidden">
         <GymProvider>
           <RegisterSW />
-          {children}
+          <PhoneGate>{children}</PhoneGate>
         </GymProvider>
       </body>
     </html>

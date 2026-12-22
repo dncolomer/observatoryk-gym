@@ -4,56 +4,88 @@ export type RebuildExercise = {
   setting: string;
   prompt: string;
   example: string;
-  reference: string[];
+  habits: string[];
+  essentials: string[];
 };
 
 export const REBUILDS: RebuildExercise[] = [
   {
-    id: "thermostat",
-    title: "Room Thermostat",
-    setting: "Your house",
-    prompt: "How does a thermostat keep a room warm?",
-    example: "Too cold: heat on. Warm enough: heat off.",
-    reference: [
-      "A sensor reads the room temperature against the number you set.",
-      "If the room is too cold, it tells the heater or furnace to run.",
-      "When the room reaches the set point, it shuts the heat off so it does not overshoot forever.",
+    id: "hotel-checkin",
+    title: "Hotel Check-In",
+    setting: "A busy lobby",
+    prompt:
+      "Rethink a hotel check-in. Tap habits to strip, then pick 3 essentials.",
+    example: "Strip the queue and paper forms. Keep verify guest, unlock room, clear arrival.",
+    habits: ["Front desk queue", "Plastic keycard", "Fixed 3 PM time", "Paper registration"],
+    essentials: [
+      "Verify guest",
+      "Unlock room",
+      "Clear arrival time",
+      "Direct help",
+      "Simple payment",
     ],
   },
   {
-    id: "ice-floats",
-    title: "Why Ice Floats",
-    setting: "A glass of water",
-    prompt: "Why does ice float on water?",
-    example: "Ice is lighter for its size than liquid water, so it sits on top.",
-    reference: [
-      "Same amount of H2O can pack tighter as a liquid than as ice.",
-      "Ice is therefore less dense: less mass in the same volume.",
-      "Anything less dense than liquid water sits on top of it.",
+    id: "thermostat",
+    title: "Room Thermostat",
+    setting: "Your house",
+    prompt:
+      "Rethink how a room stays warm. Tap habits to strip, then pick 3 essentials.",
+    example: "Strip leave-it-on-all-day. Keep sense the room, compare, turn heat.",
+    habits: [
+      "Leave it on all day",
+      "Guess the weather",
+      "Open a window instead",
+      "Wait until you freeze",
+    ],
+    essentials: [
+      "Sense the room",
+      "Compare to a set point",
+      "Turn heat on",
+      "Turn heat off",
+      "Stop before overshoot",
     ],
   },
   {
     id: "bicycle",
     title: "Bicycle Balance",
     setting: "A bike on a street",
-    prompt: "How does a bicycle stay upright?",
-    example: "Tiny steers keep the wheels under you as you move.",
-    reference: [
-      "A moving bike is easier to keep under its mass by small steers.",
-      "If it starts to lean, the rider (and geometry) turns slightly that way so the wheels catch it.",
-      "At a stop you put a foot down because that trick needs some speed.",
+    prompt:
+      "Rethink how a bike stays upright. Tap habits to strip, then pick 3 essentials.",
+    example: "Strip training wheels as the only answer. Keep speed, small steers, catch the lean.",
+    habits: [
+      "Training wheels forever",
+      "Sit perfectly still",
+      "Look down at the front wheel",
+      "Hold the bars rigid",
+    ],
+    essentials: [
+      "Keep some speed",
+      "Tiny steers",
+      "Catch the lean",
+      "Put a foot down when stopped",
+      "Look where you want to go",
     ],
   },
   {
     id: "anc-headphones",
     title: "Noise-Cancelling Headphones",
     setting: "On a plane",
-    prompt: "How do noise-cancelling headphones work?",
-    example: "A mic hears the drone. The cups play the opposite wave.",
-    reference: [
-      "A mic on the cup hears the outside drone.",
-      "Electronics make a sound wave that is the opposite of that drone.",
-      "When opposite waves meet at your ear, the drone gets quieter.",
+    prompt:
+      "Rethink noise-cancelling. Tap habits to strip, then pick 3 essentials.",
+    example: "Strip thicker foam as the whole trick. Keep hear the drone, play the opposite.",
+    habits: [
+      "Just add thicker foam",
+      "Turn music louder",
+      "Cover your ears with hands",
+      "Ignore the engine drone",
+    ],
+    essentials: [
+      "Hear the outside drone",
+      "Make the opposite wave",
+      "Meet at the ear",
+      "Seal the cup",
+      "Let you still hear speech",
     ],
   },
 ];

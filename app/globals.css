@@ -13,6 +13,7 @@
   --text: #f2f7ff;
   --muted: #a8bfd6;
   --danger: #ff7b89;
+  --gym-h: 100dvh;
 }
 
 @theme inline {

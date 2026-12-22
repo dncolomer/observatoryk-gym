@@ -3,7 +3,13 @@
 import { useEffect, useState } from "react";
 import { gymAudio } from "@/lib/audio";
 
-export function MusicToggle({ compact = false }: { compact?: boolean }) {
+export function MusicToggle({
+  compact = false,
+  touch = false,
+}: {
+  compact?: boolean;
+  touch?: boolean;
+}) {
   const [on, setOn] = useState(false);
 
   useEffect(() => {
@@ -17,8 +23,12 @@ export function MusicToggle({ compact = false }: { compact?: boolean }) {
         const next = await gymAudio.toggleMusic();
         setOn(next);
       }}
-      className={`${on ? "pill-on" : "pill"} rounded-lg font-medium ${
-        compact ? "px-2.5 py-1.5 text-xs" : "px-3 py-1.5 text-sm"
+      className={`${on ? "pill-on" : "pill"} rounded-xl font-medium ${
+        touch
+          ? "grid h-12 min-w-12 place-items-center px-2.5 text-xs"
+          : compact
+            ? "px-2.5 py-1.5 text-xs"
+            : "px-3 py-1.5 text-sm"
       }`}
       aria-pressed={on}
     >
