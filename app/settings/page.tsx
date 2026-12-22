@@ -2,10 +2,11 @@
 
 import Link from "next/link";
 import { MusicToggle } from "@/components/MusicToggle";
+import { Screen } from "@/components/Screen";
 import { useRef, useState } from "react";
 import { useGym } from "@/components/GymProvider";
 import { clearLog, exportLogJson } from "@/lib/storage";
-import { withBase } from "@/lib/paths";
+import { withBasePath } from "@/lib/paths";
 
 export default function SettingsPage() {
   const { replace, importJson } = useGym();
@@ -13,30 +14,45 @@ export default function SettingsPage() {
   const [msg, setMsg] = useState("");
 
   return (
-    <div className="mx-auto min-h-dvh max-w-lg px-4 py-5">
-      <div className="flex items-center justify-between">
+    <Screen>
+      <header className="flex shrink-0 items-center justify-between gap-2">
         <Link
-          href={withBase("/")}
-          className="font-mono text-[11px] uppercase tracking-[0.2em] text-muted"
+          href={withBasePath("/")}
+          className="pill inline-flex min-h-9 items-center gap-1.5 px-3 text-sm font-medium text-secondary hover:text-ink"
         >
-          ← Floor
+          <span aria-hidden="true">←</span>
+          <span>Home</span>
         </Link>
         <MusicToggle compact />
+      </header>
+
+      <div className="mt-4 shrink-0">
+        <h1 className="text-2xl font-semibold leading-tight tracking-[-0.02em] text-ink">
+          Settings
+        </h1>
+        <div className="surface-card mt-3 flex items-center gap-2.5 px-4 py-3">
+          <span
+            className="h-2 w-2 shrink-0 rounded-full bg-accent"
+            aria-hidden="true"
+          />
+          <p className="font-mono text-xs text-ice">
+            Local-only · 0 bytes leave this device
+          </p>
+        </div>
+        <p className="mt-2.5 text-[15px] leading-relaxed text-secondary">
+          Your drills, notes, and logs stay on this device. Export a JSON backup
+          anytime.
+        </p>
       </div>
-      <h1 className="mt-3 font-display text-5xl">Settings</h1>
-      <p className="mt-3 rounded-2xl border border-plasma/40 px-4 py-3 font-mono text-xs uppercase tracking-[0.16em] text-plasma">
-        Local-only · 0 bytes leave this device
-      </p>
-      <p className="mt-4 text-sm leading-relaxed text-muted">
-        June 2177. The sphere has been lit for 83 years. Extropic silicon runs it.
-        You train so a human can still take panel K-17. Nothing here phones home.
-      </p>
-      <div className="mt-6 space-y-3">
+
+      <div className="mt-5 flex shrink-0 flex-col gap-2.5">
         <button
           type="button"
-          className="card-neon w-full rounded-2xl px-4 py-3 text-left"
+          className="btn-secondary flex min-h-12 w-full items-center justify-between px-4 text-left text-[15px]"
           onClick={() => {
-            const blob = new Blob([exportLogJson()], { type: "application/json" });
+            const blob = new Blob([exportLogJson()], {
+              type: "application/json",
+            });
             const url = URL.createObjectURL(blob);
             const a = document.createElement("a");
             a.href = url;
@@ -46,14 +62,21 @@ export default function SettingsPage() {
             setMsg("Backup downloaded.");
           }}
         >
-          Export JSON backup
+          <span>Export JSON backup</span>
+          <span className="font-mono text-xs text-secondary" aria-hidden="true">
+            ↓
+          </span>
         </button>
+
         <button
           type="button"
-          className="card-neon w-full rounded-2xl px-4 py-3 text-left"
+          className="btn-secondary flex min-h-12 w-full items-center justify-between px-4 text-left text-[15px]"
           onClick={() => fileRef.current?.click()}
         >
-          Import JSON backup
+          <span>Import JSON backup</span>
+          <span className="font-mono text-xs text-secondary" aria-hidden="true">
+            ↑
+          </span>
         </button>
         <input
           ref={fileRef}
@@ -71,9 +94,10 @@ export default function SettingsPage() {
             }
           }}
         />
+
         <button
           type="button"
-          className="w-full rounded-2xl border border-danger/40 px-4 py-3 text-left text-danger"
+          className="flex min-h-12 w-full items-center justify-between rounded-[10px] border border-danger/40 bg-card px-4 text-left text-[15px] font-medium text-danger transition-colors hover:border-danger/70 hover:bg-card-hover"
           onClick={() => {
             if (confirm("Wipe the local log on this device?")) {
               replace(clearLog());
@@ -81,15 +105,20 @@ export default function SettingsPage() {
             }
           }}
         >
-          Wipe local log
+          <span>Wipe local log</span>
+          <span className="font-mono text-xs" aria-hidden="true">
+            ×
+          </span>
         </button>
       </div>
-      {msg && <p className="mt-4 text-sm text-amber">{msg}</p>}
-      <p className="mt-8 text-xs leading-relaxed text-muted">
-        Voice stays in RAM for replay of the current set. The training log lives in
-        localStorage. Quiet mode is for when you cannot speak. This gym is MIT
-        licensed open source.
+
+      {msg && (
+        <p className="mt-3 shrink-0 font-mono text-sm text-ice">{msg}</p>
+      )}
+      <p className="mt-auto shrink-0 border-t border-[rgba(157,217,255,0.12)] pt-3 text-[13px] leading-relaxed text-secondary">
+        Voice stays in memory for the active set only. Logs are saved in
+        localStorage. Use Type mode whenever you cannot speak aloud.
       </p>
-    </div>
+    </Screen>
   );
 }

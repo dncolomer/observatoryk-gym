@@ -15,215 +15,163 @@ export type SystemsExercise = {
   nodes: SimNode[];
   predict: string[];
   initial: SimState;
+  example: string;
 };
 
 export const SYSTEMS: SystemsExercise[] = [
   {
-    id: "k17-ring",
-    title: "K-17 Mirror Ring",
-    setting: "Bay K-17 · sector handshake bus",
-    brief:
-      "Four relays sit on a one-way ring. Each slot holds a single token or nothing. Tokens try to step clockwise every tick. If the next slot is occupied, the token stays put. All relays read the same snapshot, then write together.",
+    id: "coffee-line",
+    title: "Coffee Shop Line",
+    setting: "Three stations",
+    brief: "People move from line, to making, to ready.",
     rules: [
-      "Order is North to East to South to West to North.",
-      "A token moves only if the next relay is empty at t.",
-      "Updates are simultaneous. No chain reactions inside one tick.",
+      "If Ready is 1, the cup is taken: Ready becomes 0.",
+      "Then Making moves to Ready if Ready is empty.",
+      "Then if Line is above 0 and Making is empty, one person steps in.",
     ],
     nodes: [
-      { id: "N", label: "K-14" },
-      { id: "E", label: "K-15" },
-      { id: "S", label: "K-17" },
-      { id: "W", label: "K-16" },
+      { id: "Line", label: "Line" },
+      { id: "Make", label: "Making" },
+      { id: "Ready", label: "Ready" },
     ],
-    predict: ["N", "E", "S", "W"],
-    initial: { N: 1, E: 0, S: 1, W: 0 },
+    predict: ["Line", "Make", "Ready"],
+    initial: { Line: 2, Make: 1, Ready: 0 },
+    example:
+      "Start: Line 2, Making 1, Ready 0. After two steps, who is still in line and is a cup sitting at Ready?",
   },
   {
-    id: "coolant-queue",
-    title: "Extropic Dump Queue",
-    setting: "Heat well · chip coolant return",
-    brief:
-      "A short queue buffers heat packets before the dump pump. The pump always tries to pull one packet first. Then two packets arrive from the sphere face. Capacity is 4. Anything above that clamps and raises the alarm for that tick only.",
+    id: "water-tanks",
+    title: "Three Water Tanks",
+    setting: "Connected pipes",
+    brief: "Water slides from a fuller tank to a neighbor.",
     rules: [
-      "If Q > 0, pump draws 1, P=1, dumped increases by 1. Else P=0.",
-      "Then Q increases by 2.",
-      "If Q > 4, set Q=4 and alarm=1. Else alarm=0.",
+      "Pairs are A-B and B-C only.",
+      "If they differ by 2 or more, 1 unit moves from the fuller to the emptier.",
+      "Both pairs use the same snapshot, so B can get water from both sides.",
     ],
     nodes: [
-      { id: "Q", label: "Queue", unit: "pk" },
-      { id: "P", label: "Pump" },
-      { id: "A", label: "Alarm" },
-      { id: "D", label: "Dumped" },
+      { id: "A", label: "Tank A" },
+      { id: "B", label: "Tank B" },
+      { id: "C", label: "Tank C" },
     ],
-    predict: ["Q", "P", "A", "D"],
-    initial: { Q: 3, P: 0, A: 0, D: 0 },
+    predict: ["A", "B", "C"],
+    initial: { A: 7, B: 1, C: 3 },
+    example:
+      "Start: A 7, B 1, C 3. After two steps, which tank holds the most water?",
   },
   {
-    id: "bay-line",
-    title: "Conditioning Line",
-    setting: "Bay floor · three-station fixture",
-    brief:
-      "Workpieces move down a three-station line. Stations hold at most one piece. Completions happen at C first, then pieces shift downstream, then waiting stock feeds A. No station receives two pieces in one tick.",
+    id: "traffic-lights",
+    title: "Three Traffic Lights",
+    setting: "A short street",
+    brief: "Each light steps Red to Yellow to Green, then back to Red.",
     rules: [
-      "If C holds a piece, it finishes: C=0 and done increases by 1.",
-      "Then B moves to C if C is empty. Then A moves to B if B is empty.",
-      "Then if wait > 0 and A is empty, wait drops by 1 and A loads.",
+      "0 is Red, 1 is Yellow, 2 is Green.",
+      "Each tick a light becomes (value + 1), wrapping at 3.",
+      "The three lights start on different colors.",
     ],
     nodes: [
-      { id: "W", label: "Wait" },
-      { id: "A", label: "Station A" },
-      { id: "B", label: "Station B" },
-      { id: "C", label: "Station C" },
-      { id: "Done", label: "Done" },
+      { id: "N", label: "North" },
+      { id: "M", label: "Mid" },
+      { id: "S", label: "South" },
     ],
-    predict: ["W", "A", "B", "C", "Done"],
-    initial: { W: 2, A: 1, B: 1, C: 0, Done: 0 },
+    predict: ["N", "M", "S"],
+    initial: { N: 2, M: 0, S: 1 },
+    example:
+      "Start: North Green (2), Mid Red (0), South Yellow (1). After two steps, which light is green?",
   },
   {
-    id: "heat-bleed",
-    title: "Three-Tank Bleed",
-    setting: "Radiator loop · discrete heat units",
-    brief:
-      "Three tanks sit in a line. Each tick, each adjacent pair compares a snapshot. If they differ by 2 or more, one heat unit moves from the hotter tank to the cooler one. Both pairs resolve from the same snapshot, so T2 can receive from both sides in one tick.",
+    id: "home-loop",
+    title: "Home Power Loop",
+    setting: "Sun, battery, AC",
+    brief: "Sun fills the battery. AC drinks from it.",
     rules: [
-      "Pairs are T1-T2 and T2-T3 only.",
-      "Flow of 1 occurs when |diff| >= 2, using values at t.",
-      "No flow along a pair when the snapshot diff is 0 or 1.",
+      "If Sun is 1, Battery goes up by 1, max 5.",
+      "Then if Battery is 2 or more, AC turns on and Battery drops by 2. Else AC is 0.",
+      "Then Sun flips from 1 to 0 or 0 to 1.",
     ],
     nodes: [
-      { id: "T1", label: "Tank 1" },
-      { id: "T2", label: "Tank 2" },
-      { id: "T3", label: "Tank 3" },
+      { id: "Sun", label: "Sun" },
+      { id: "Bat", label: "Battery" },
+      { id: "AC", label: "AC" },
     ],
-    predict: ["T1", "T2", "T3"],
-    initial: { T1: 7, T2: 1, T3: 3 },
-  },
-  {
-    id: "shift-clock",
-    title: "Latch Chain",
-    setting: "Override register · three D latches",
-    brief:
-      "A one-bit input D feeds three latches in series. On each tick the latches sample left to right from the snapshot: Q0 takes D, Q1 takes Q0, Q2 takes Q1. After the sample, D flips (1 becomes 0, 0 becomes 1).",
-    rules: [
-      "All latches read t, then write t+1 together.",
-      "Q0(t+1) = D(t), Q1(t+1) = Q0(t), Q2(t+1) = Q1(t).",
-      "Then D(t+1) = 1 - D(t).",
-    ],
-    nodes: [
-      { id: "D", label: "D in" },
-      { id: "Q0", label: "Q0" },
-      { id: "Q1", label: "Q1" },
-      { id: "Q2", label: "Q2" },
-    ],
-    predict: ["D", "Q0", "Q1", "Q2"],
-    initial: { D: 1, Q0: 0, Q1: 1, Q2: 0 },
+    predict: ["Sun", "Bat", "AC"],
+    initial: { Sun: 1, Bat: 2, AC: 0 },
+    example:
+      "Start: Sun on, Battery 2, AC off. After two steps, is the AC on, and what is the battery?",
   },
 ];
 
-function tickK17(s: SimState): SimState {
-  const nextOf: Record<string, string> = {
-    N: "E",
-    E: "S",
-    S: "W",
-    W: "N",
-  };
-  const n: SimState = { N: 0, E: 0, S: 0, W: 0 };
-  for (const id of ["N", "E", "S", "W"]) {
-    if (s[id] === 1) {
-      const nxt = nextOf[id];
-      if (s[nxt] === 0) n[nxt] = 1;
-      else n[id] = 1;
-    }
+function tickCoffee(s: SimState): SimState {
+  let { Line, Make, Ready } = s;
+  if (Ready === 1) Ready = 0;
+  if (Make === 1 && Ready === 0) {
+    Make = 0;
+    Ready = 1;
   }
-  return n;
-}
-
-function tickCoolant(s: SimState): SimState {
-  let Q = s.Q;
-  let P = 0;
-  let D = s.D;
-  if (Q > 0) {
-    Q -= 1;
-    P = 1;
-    D += 1;
+  if (Line > 0 && Make === 0) {
+    Line -= 1;
+    Make = 1;
   }
-  Q += 2;
-  let A = 0;
-  if (Q > 4) {
-    Q = 4;
-    A = 1;
-  }
-  return { Q, P, A, D };
-}
-
-function tickLine(s: SimState): SimState {
-  let { W, A, B, C, Done } = s;
-  if (C === 1) {
-    C = 0;
-    Done += 1;
-  }
-  if (B === 1 && C === 0) {
-    B = 0;
-    C = 1;
-  }
-  if (A === 1 && B === 0) {
-    A = 0;
-    B = 1;
-  }
-  if (W > 0 && A === 0) {
-    W -= 1;
-    A = 1;
-  }
-  return { W, A, B, C, Done };
+  return { Line, Make, Ready };
 }
 
 function tickHeat(s: SimState): SimState {
-  let { T1, T2, T3 } = s;
-  let n1 = T1;
-  let n2 = T2;
-  let n3 = T3;
-  if (Math.abs(T1 - T2) >= 2) {
-    if (T1 > T2) {
-      n1 -= 1;
-      n2 += 1;
+  const { A, B, C } = s;
+  let nA = A;
+  let nB = B;
+  let nC = C;
+  if (Math.abs(A - B) >= 2) {
+    if (A > B) {
+      nA -= 1;
+      nB += 1;
     } else {
-      n1 += 1;
-      n2 -= 1;
+      nA += 1;
+      nB -= 1;
     }
   }
-  if (Math.abs(T2 - T3) >= 2) {
-    if (T2 > T3) {
-      n2 -= 1;
-      n3 += 1;
+  if (Math.abs(B - C) >= 2) {
+    if (B > C) {
+      nB -= 1;
+      nC += 1;
     } else {
-      n2 += 1;
-      n3 -= 1;
+      nB += 1;
+      nC -= 1;
     }
   }
-  return { T1: n1, T2: n2, T3: n3 };
+  return { A: nA, B: nB, C: nC };
 }
 
-function tickShift(s: SimState): SimState {
+function tickLights(s: SimState): SimState {
   return {
-    Q0: s.D,
-    Q1: s.Q0,
-    Q2: s.Q1,
-    D: 1 - s.D,
+    N: (s.N + 1) % 3,
+    M: (s.M + 1) % 3,
+    S: (s.S + 1) % 3,
   };
+}
+
+function tickHome(s: SimState): SimState {
+  let { Sun, Bat, AC } = s;
+  if (Sun === 1) Bat = Math.min(5, Bat + 1);
+  if (Bat >= 2) {
+    AC = 1;
+    Bat -= 2;
+  } else {
+    AC = 0;
+  }
+  Sun = 1 - Sun;
+  return { Sun, Bat, AC };
 }
 
 export function tickSystems(id: string, state: SimState): SimState {
   switch (id) {
-    case "k17-ring":
-      return tickK17(state);
-    case "coolant-queue":
-      return tickCoolant(state);
-    case "bay-line":
-      return tickLine(state);
-    case "heat-bleed":
+    case "coffee-line":
+      return tickCoffee(state);
+    case "water-tanks":
       return tickHeat(state);
-    case "shift-clock":
-      return tickShift(state);
+    case "traffic-lights":
+      return tickLights(state);
+    case "home-loop":
+      return tickHome(state);
     default:
       return state;
   }

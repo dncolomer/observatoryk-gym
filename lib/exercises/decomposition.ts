@@ -10,162 +10,65 @@ export type DecompExercise = {
   setting: string;
   prompt: string;
   hint: string;
+  example: string;
   reference: DecompRef;
 };
 
 export const DECOMPOSITIONS: DecompExercise[] = [
   {
-    id: "k17-override",
-    title: "K-17 Manual Override",
-    setting: "Observatory-K · June 2177",
-    prompt:
-      "Operators who want clearance on panel K-17 must be able to take the sector by hand if Extropic control drops. Sketch the system that makes that takeover safe: what has to exist, what must stay true during the handoff, and how the bay fails if someone grabs the panel too early or too late.",
-    hint: "Think sensing, authority, and the physical actuators behind the glass.",
+    id: "dinner-10",
+    title: "Dinner for 10",
+    setting: "2 hours, your kitchen",
+    prompt: "You are hosting dinner for 10 people in 2 hours. Break it down.",
+    hint: "Food, space, time, and people.",
+    example:
+      "A rep looks like: Parts (oven, table, one stew). Limits (2 hours, 6 chairs). What could go wrong (burner too small, a guest is late).",
     reference: {
-      parts: [
-        "Live sector state replica independent of the sphere controller",
-        "Hard interlock that proves Extropic output is absent or contested",
-        "Human-scale actuators for mirrors, valves, and dump shutters",
-        "Audit log that records who took the panel and at what tick",
-        "Fallback cooling path that does not need the dropped controller",
-      ],
-      constraints: [
-        "Handoff window measured in seconds, not minutes",
-        "No dual-write: either silicon or the operator owns each actuator",
-        "Clearance is per-operator, not a shared bay password",
-        "Panel must remain usable in a power-brown bay",
-      ],
-      failures: [
-        "Split-brain: both controller and operator believe they own a valve",
-        "Stale replica so the operator steers from a past state",
-        "Interlock false-negative lets a grab while silicon is still live",
-        "Operator fatigue: takeover without a bound timebox",
-        "Actuator lag that the mental model does not include",
-      ],
+      parts: ["Menu and shop list", "Cook path and oven slots", "Table, seats, plates", "Guests and timing"],
+      constraints: ["Only 2 hours", "One oven", "Seats for 10", "One cook, maybe a helper"],
+      failures: ["Dish not done together", "Not enough seats", "Someone cannot eat the food", "Kitchen bottleneck"],
     },
   },
   {
-    id: "district-heat",
-    title: "District Cooling During a Heat Dome",
-    setting: "Coastal city · present day",
-    prompt:
-      "A 400,000-person district runs chilled water from two plants into a loop of towers, hospitals, and metro stations. A ten-day heat dome is forecast, one plant is already at 90% load, and a river intake is warming. Break the system apart before you touch a single setpoint.",
-    hint: "Follow the water, the electrons, and the people who cannot leave.",
+    id: "move-weekend",
+    title: "Move in a Weekend",
+    setting: "Old place to new place",
+    prompt: "You are moving apartments in one weekend. Break it down.",
+    hint: "Boxes, van, keys, and sleep.",
+    example:
+      "A rep looks like: Parts (boxes, van, keys). Limits (Sunday night, elevator hours). What could go wrong (van is late, rain).",
     reference: {
-      parts: [
-        "Two chiller plants and their river or seawater intakes",
-        "Distribution loop, valves, and building heat exchangers",
-        "Priority loads: hospitals, data rooms, metro, housing",
-        "Grid feeders and on-site generation for the plants",
-        "Operators, duty roster, and public messaging",
-      ],
-      constraints: [
-        "River temperature caps plant COP and capacity",
-        "Pipe velocity and delta-T limits",
-        "Hospital indoor temp is not negotiable past a clinical threshold",
-        "Nighttime recovery window shrinks as wet-bulb rises",
-        "Fuel and spare parts on a ten-day clock",
-      ],
-      failures: [
-        "Intake fouling or thermal plume recirculation",
-        "Valve hunting that starves a downstream hospital",
-        "Grid brownout trips both plants together",
-        "Fairness collapse: affluent towers keep cooling, clinics do not",
-        "Operator error during a rushed rezone",
-      ],
+      parts: ["Pack rooms", "Van or friends cars", "Keys and building access", "Clean old place"],
+      constraints: ["Saturday plus Sunday only", "Elevator or stairs", "Sleep somewhere Sunday night"],
+      failures: ["Too many boxes for the van", "Keys not ready", "Building closed hours", "No food or water mid-day"],
     },
   },
   {
-    id: "hospital-power",
-    title: "Hospital Island Mode",
-    setting: "Regional trauma center",
-    prompt:
-      "A trauma hospital must ride through a 12-hour grid outage that starts at 02:10. Diesel is on site, the automatic transfer switch has a known sticky history, and two ORs are mid-case. Decompose the power and clinical system you would actually have to run.",
-    hint: "Separate electrons from oxygen, suction, and people flow.",
+    id: "carry-on-trip",
+    title: "3-Day Carry-On Trip",
+    setting: "One bag, three days",
+    prompt: "Plan a 3-day trip with only a carry-on. Break it down.",
+    hint: "Clothes, chargers, and what you cannot buy there.",
+    example:
+      "A rep looks like: Parts (clothes, charger, ID). Limits (bag size, airline liquids). What could go wrong (rain, lost charger).",
     reference: {
-      parts: [
-        "Utility feed, ATS, diesel gensets, and fuel day-tank",
-        "Essential vs nonessential panels",
-        "Clinical islands: OR, ICU, imaging, pharmacy cold chain",
-        "Medical gas, suction, and HVAC for isolation rooms",
-        "Staff, porters, and diversion protocol with neighboring hospitals",
-      ],
-      constraints: [
-        "ATS must transfer inside the UPS ride-through window",
-        "Generator derate in heat and at altitude",
-        "Fuel logistics after hour 8",
-        "Sterile field and anesthesia cannot pause for a panel swap",
-        "Life-safety codes on egress lighting and fire pumps",
-      ],
-      failures: [
-        "Sticky ATS leaves the house dark after UPS dies",
-        "Nuisance trips when HVAC and imaging restart together",
-        "Fuel contamination or air-locked day-tank",
-        "Cold-chain drift in blood and vaccines",
-        "Diversion lag while two ORs are still open",
-      ],
+      parts: ["Clothes for 3 days", "Toiletries that pass security", "IDs, tickets, money", "Phone charger"],
+      constraints: ["One bag", "Liquid rules", "Weather at the destination"],
+      failures: ["Bag overweight", "Forgot charger", "Wrong weather clothes", "Meds left at home"],
     },
   },
   {
-    id: "constellation",
-    title: "Constellation Avoidance",
-    setting: "LEO operator desk",
-    prompt:
-      "A 400-sat optical constellation shares sun-sync orbits with debris and two rival fleets. Conjunction alerts arrive with 12 to 36 hours of notice, propulsion is cold-gas with a tight budget, and optical payloads hate extra jitter. Decompose the collision-avoidance system, not the astrodynamics textbook.",
-    hint: "Data, decision, burn, and the fleet that still has to take pictures.",
+    id: "weekend-stand",
+    title: "Weekend Neighborhood Stand",
+    setting: "Saturday plus Sunday",
+    prompt: "You are running a neighborhood weekend stand. Break it down.",
+    hint: "Stuff to sell, cash, weather, and help.",
+    example:
+      "A rep looks like: Parts (table, goods, cash box). Limits (one table, Sunday 4pm). What could go wrong (rain, no change).",
     reference: {
-      parts: [
-        "Catalog, owner ephemerides, and covariance quality",
-        "Screening pipeline and human-on-loop desk",
-        "Propulsion, attitude control, and payload settle time",
-        "Cross-owner coordination channel",
-        "On-board safe-mode if a burn is missed",
-      ],
-      constraints: [
-        "Delta-v budget per year and per plane",
-        "Alert lead time vs ground-pass geometry",
-        "Keep-out volumes that grow with covariance",
-        "Payload outage cost during a slew or settle",
-        "Regulatory reporting after a close approach",
-      ],
-      failures: [
-        "Late or optimistic covariance hides a real hit",
-        "Two operators both dodge into the same corridor",
-        "Burn abort leaves the sat in a worse relative path",
-        "Ground-pass gap so the command never uplinks",
-        "Safe-mode tumble that creates a new conjunction",
-      ],
-    },
-  },
-  {
-    id: "flood-plant",
-    title: "Flooded Treatment Plant",
-    setting: "River city · 1-in-50 flood",
-    prompt:
-      "The municipal plant sits one terrace above the river. Forecasts say water will overtop the low wall in 18 hours. Raw water is still drinkable today. Break down how you keep a city on water, or how you fail in a controlled way.",
-    hint: "Inlet, process, finished water, and the pumps that fight the river.",
-    reference: {
-      parts: [
-        "Intake, screens, and raw-water pumps",
-        "Clarifiers, filters, disinfection, and residuals handling",
-        "Finished-water tanks and distribution pumps",
-        "Flood wall, site drainage, and electrical rooms",
-        "Boil-water authority, tankers, and hospital tie-ins",
-      ],
-      constraints: [
-        "Electrical rooms flood first and take the plant with them",
-        "Filters cannot be restarted dirty after a crash stop",
-        "Distribution pressure must stay positive to keep sewage out",
-        "Chemical deliveries may not reach the site",
-        "Public notice lead time before a boil order",
-      ],
-      failures: [
-        "Intake silt burst that blinds screens",
-        "Loss of disinfection while tanks still look full",
-        "Backflow into the grid when pumps stop",
-        "Staff cannot reach the plant through flooded roads",
-        "Late boil order after contaminated water has already shipped",
-      ],
+      parts: ["Table and sign", "Things to sell", "Cash and change", "One helper"],
+      constraints: ["Two days only", "Sidewalk space", "Weather", "You cannot leave the table"],
+      failures: ["Rain with no cover", "No change for a twenty", "Sold out too early", "Nobody knows you are there"],
     },
   },
 ];

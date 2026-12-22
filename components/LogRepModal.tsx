@@ -36,99 +36,105 @@ export function LogRepModal({
   if (!open) return null;
 
   return (
-    <div className="fixed inset-0 z-40 flex items-end justify-center overflow-x-hidden bg-black/70 p-3 sm:items-center">
+    <div className="fixed inset-0 z-40 flex h-dvh max-h-dvh items-center justify-center overflow-hidden bg-void/80 p-3 backdrop-blur-xs">
       <button
         type="button"
         className="absolute inset-0"
         aria-label="Dismiss"
         onClick={onClose}
       />
-      <div className="card-neon safe-bottom relative z-10 max-h-[min(92dvh,40rem)] w-full max-w-md overflow-y-auto overflow-x-hidden rounded-3xl p-4 sm:p-5">
-        <div className="flex items-center justify-between gap-3">
-          <h2 className="font-display text-3xl tracking-wide">Log real-world rep</h2>
+      <div className="surface-card relative z-10 flex max-h-[min(100dvh-1.5rem,38rem)] w-full max-w-md flex-col overflow-hidden bg-card p-4 sm:p-5">
+        <div className="flex shrink-0 items-center justify-between gap-3">
+          <div>
+            <h2 className="text-lg font-semibold leading-tight text-ink">
+              Log a real-world rep
+            </h2>
+            <p className="mt-0.5 text-[13px] text-secondary">
+              Thinking you did outside the app. Saved locally.
+            </p>
+          </div>
           <button
             type="button"
             onClick={onClose}
-            className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-white/20 text-lg"
+            className="pill grid h-9 w-9 shrink-0 place-items-center text-lg text-secondary hover:text-ink"
             aria-label="Close"
           >
             ×
           </button>
         </div>
-        <p className="mt-1 text-sm text-muted">
-          Debugged without AI, wrote from scratch, read a dense paper. Same log.
-        </p>
-        <label className="mt-4 block text-xs uppercase tracking-[0.18em] text-muted">
-          Muscle
-        </label>
-        <div className="mt-2 grid grid-cols-2 gap-2">
+
+        <div className="mt-3 grid shrink-0 grid-cols-2 gap-1.5">
           {(Object.keys(LIFT_META) as LiftId[]).map((id) => (
             <button
               key={id}
               type="button"
               onClick={() => setLift(id)}
-              className={`rounded-2xl border px-3 py-2 text-left text-sm ${
-                lift === id
-                  ? "border-amber text-amber-hot"
-                  : "border-white/15 text-white/80"
+              className={`min-h-10 px-3 py-1.5 text-left text-[13px] font-medium ${
+                lift === id ? "pill-active" : "pill"
               }`}
             >
-              <div className="font-semibold">{LIFT_META[id].name}</div>
-              <div className="text-[11px] text-muted">{LIFT_META[id].muscle}</div>
+              {LIFT_META[id].shortName}
             </button>
           ))}
         </div>
-        <label className="mt-4 block text-xs uppercase tracking-[0.18em] text-muted">
-          Title
-        </label>
-        <input
-          value={title}
-          onChange={(e) => setTitle(e.target.value)}
-          placeholder="Wrote the scheduler from scratch"
-          className="mt-1 w-full min-w-0 rounded-xl border border-white/15 bg-black/40 px-3 py-2 outline-none focus:border-plasma"
-        />
-        <div className="mt-4">
-          <label className="block text-xs uppercase tracking-[0.18em] text-muted">
-            Minutes
+
+        <div className="mt-2.5 grid shrink-0 grid-cols-[1fr_5.5rem] gap-2">
+          <label className="block text-xs font-medium text-secondary">
+            Title
+            <input
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              placeholder="What did you work through?"
+              className="input-field mt-1 min-h-10 w-full min-w-0 px-3 text-sm"
+            />
           </label>
-          <input
-            type="number"
-            min={1}
-            max={240}
-            value={minutes}
-            onChange={(e) => setMinutes(Number(e.target.value) || 1)}
-            className="mt-1 w-full min-w-0 rounded-xl border border-white/15 bg-black/40 px-3 py-2 outline-none focus:border-plasma"
+          <label className="block text-xs font-medium text-secondary">
+            Minutes
+            <input
+              type="number"
+              min={1}
+              max={240}
+              value={minutes}
+              onChange={(e) => setMinutes(Number(e.target.value) || 1)}
+              className="input-field mt-1 min-h-10 w-full min-w-0 px-2.5 text-center font-mono text-sm tabular-nums"
+            />
+          </label>
+        </div>
+
+        <div className="mt-2.5 shrink-0">
+          <span className="block text-xs font-medium text-secondary">
+            Effort
+          </span>
+          <div className="mt-1 grid grid-cols-5 gap-1.5">
+            {([1, 2, 3, 4, 5] as const).map((n) => (
+              <button
+                key={n}
+                type="button"
+                onClick={() => setRpe(n)}
+                className={`min-h-9 px-1 text-xs font-medium ${
+                  rpe === n ? "pill-active" : "pill"
+                }`}
+              >
+                {RPE_LABELS[n]}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <label className="mt-2.5 block shrink-0 text-xs font-medium text-secondary">
+          Note (optional)
+          <textarea
+            value={note}
+            onChange={(e) => setNote(e.target.value)}
+            rows={2}
+            placeholder="Key takeaway or insight"
+            className="input-field mt-1 h-14 w-full min-w-0 resize-none px-3 py-2 text-sm"
           />
-        </div>
-        <p className="mt-4 text-xs uppercase tracking-[0.18em] text-muted">RPE</p>
-        <div className="mt-2 grid grid-cols-5 gap-1.5">
-          {([1, 2, 3, 4, 5] as const).map((n) => (
-            <button
-              key={n}
-              type="button"
-              onClick={() => setRpe(n)}
-              className={`min-h-11 rounded-full border text-[11px] uppercase tracking-wide ${
-                rpe === n
-                  ? "border-amber bg-amber/15 text-amber-hot"
-                  : "border-white/20 text-white/70"
-              }`}
-            >
-              {RPE_LABELS[n]}
-            </button>
-          ))}
-        </div>
-        <label className="mt-4 block text-xs uppercase tracking-[0.18em] text-muted">
-          Note
         </label>
-        <textarea
-          value={note}
-          onChange={(e) => setNote(e.target.value)}
-          rows={3}
-          className="mt-1 w-full min-w-0 rounded-xl border border-white/15 bg-black/40 px-3 py-2 outline-none focus:border-plasma"
-        />
+
         <button
           type="button"
-          className="btn-solar mt-4 min-h-12 w-full rounded-full font-display text-2xl tracking-wide"
+          className="btn-primary mt-3 min-h-12 w-full shrink-0 text-[15px]"
           onClick={() => {
             onSave({
               lift,

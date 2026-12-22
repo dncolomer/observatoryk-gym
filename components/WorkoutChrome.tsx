@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { MusicToggle } from "@/components/MusicToggle";
-import { withBase } from "@/lib/paths";
+import { withBasePath } from "@/lib/paths";
 
 export function formatClock(ms: number) {
   const s = Math.max(0, Math.ceil(ms / 1000));
@@ -23,36 +23,36 @@ export function WorkoutHeader({
   onToggleQuiet: () => void;
 }) {
   return (
-    <header className="px-4 pt-4">
+    <header className="shrink-0">
       <div className="flex items-center justify-between gap-2">
-        <Link
-          href={withBase("/")}
-          className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-white/20 text-lg"
-          aria-label="Exit set"
-        >
-          ×
-        </Link>
+        <div className="flex items-center gap-3">
+          <Link
+            href={withBasePath("/")}
+            className="pill grid h-9 w-9 shrink-0 place-items-center text-lg text-secondary hover:text-ink"
+            aria-label="Exit drill"
+          >
+            ×
+          </Link>
+          <p className="font-mono text-2xl font-semibold leading-none tracking-tight text-ink tabular-nums sm:text-[28px]">
+            {formatClock(remainingMs)}
+          </p>
+        </div>
         <div className="flex shrink-0 items-center gap-1.5">
           <MusicToggle compact />
           <button
             type="button"
             onClick={onToggleQuiet}
-            className={`whitespace-nowrap rounded-full border px-2 py-1 text-[10px] uppercase tracking-wider ${
-              quiet
-                ? "border-white/20 text-muted"
-                : "border-plasma/70 text-plasma"
+            className={`min-h-9 whitespace-nowrap px-3 font-mono text-xs font-medium ${
+              quiet ? "pill" : "pill-active"
             }`}
             aria-pressed={!quiet}
           >
-            {quiet ? "Type instead" : "Talking"}
+            {quiet ? "Type" : "Talk"}
           </button>
         </div>
       </div>
-      <p className="mt-2 text-center font-mono text-[10px] uppercase tracking-[0.18em] text-white/70">
+      <p className="mt-1.5 truncate font-mono text-xs tracking-[0.06em] text-secondary">
         {kicker}
-      </p>
-      <p className="mt-1 text-center font-display text-7xl leading-none tracking-wide text-white sm:text-8xl">
-        {formatClock(remainingMs)}
       </p>
     </header>
   );
@@ -68,20 +68,20 @@ export function TranscriptPane({
   quiet: boolean;
 }) {
   return (
-    <div className="px-4">
-      <label className="text-[10px] uppercase tracking-[0.2em] text-muted">
-        {quiet ? "Type the chain" : "Spoken stream (local)"}
+    <div className="mt-2 shrink-0">
+      <label className="sr-only">
+        {quiet ? "Type your thoughts" : "Spoken transcript (local)"}
       </label>
       <textarea
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        rows={3}
+        rows={1}
         placeholder={
           quiet
-            ? "Quiet mode. Type the reasoning here."
-            : "Talk it through. Words land here if speech recognition is on."
+            ? "Quiet mode — type your reasoning here…"
+            : "Local transcript (or type notes here)…"
         }
-        className="mt-1 w-full rounded-2xl border border-white/15 bg-black/40 px-3 py-2 text-sm outline-none focus:border-plasma"
+        className="input-field h-[46px] w-full resize-none px-3.5 py-2.5 text-sm leading-snug"
       />
     </div>
   );

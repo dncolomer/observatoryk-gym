@@ -1,37 +1,33 @@
 import type { Metadata, Viewport } from "next";
-import { Bebas_Neue, JetBrains_Mono, Outfit } from "next/font/google";
+import { IBM_Plex_Mono, Inter } from "next/font/google";
 import { GymProvider } from "@/components/GymProvider";
 import { RegisterSW } from "@/components/RegisterSW";
 import { getBasePath } from "@/lib/paths";
 import "./globals.css";
 
-const outfit = Outfit({
-  variable: "--font-outfit",
+const sans = Inter({
+  variable: "--font-sans-body",
   subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
 });
 
-const bebas = Bebas_Neue({
-  variable: "--font-bebas",
-  weight: "400",
-  subsets: ["latin"],
-});
-
-const jetbrains = JetBrains_Mono({
-  variable: "--font-jetbrains",
+const mono = IBM_Plex_Mono({
+  variable: "--font-mono",
+  weight: ["400", "500", "600"],
   subsets: ["latin"],
 });
 
 const base = getBasePath();
 
 export const metadata: Metadata = {
-  title: "Observatory-K Thinking Gym",
+  title: "Thinking Gym — Observatory-K",
   description:
     "Local-first cognitive workouts. Think out loud. No quizzes. 0 bytes leave this device.",
-  applicationName: "OK Gym",
+  applicationName: "Thinking Gym",
   manifest: `${base}/manifest.json`,
   appleWebApp: {
     capable: true,
-    title: "OK Gym",
+    title: "Thinking Gym",
     statusBarStyle: "black-translucent",
   },
   icons: {
@@ -41,7 +37,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#05070d",
+  themeColor: "#04080f",
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
@@ -51,9 +47,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${outfit.variable} ${bebas.variable} ${jetbrains.variable} h-full antialiased`}
+      className={`${sans.variable} ${mono.variable} h-dvh overflow-hidden antialiased`}
     >
-      <body className="min-h-full">
+      <body className="h-dvh overflow-hidden">
         <GymProvider>
           <RegisterSW />
           {children}

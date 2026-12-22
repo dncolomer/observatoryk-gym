@@ -2,10 +2,11 @@
 
 import Link from "next/link";
 import { MusicToggle } from "@/components/MusicToggle";
+import { Screen } from "@/components/Screen";
 import { useEffect, useMemo, useState } from "react";
 import { useGym } from "@/components/GymProvider";
 import { weekStats } from "@/lib/storage";
-import { withBase } from "@/lib/paths";
+import { withBasePath } from "@/lib/paths";
 import { LIFT_META, RPE_LABELS, type LiftId } from "@/lib/types";
 
 const ORDER: LiftId[] = ["systems", "decomposition", "rebuild", "fermi"];
@@ -13,9 +14,12 @@ const ORDER: LiftId[] = ["systems", "decomposition", "rebuild", "fermi"];
 export default function LogPage() {
   const { store, ready } = useGym();
   const [now, setNow] = useState<Date | null>(null);
+  const [i, setI] = useState(0);
+
   useEffect(() => {
     setNow(new Date());
   }, []);
+
   const stats = useMemo(
     () =>
       now
@@ -29,69 +33,125 @@ export default function LogPage() {
     [store.sessions, now],
   );
   const max = Math.max(1, ...ORDER.map((k) => stats.byLift[k]));
+  const sessions = store.sessions;
+  const session = sessions[i];
 
   return (
-    <div className="mx-auto min-h-dvh max-w-lg px-4 py-5">
-      <div className="flex items-center justify-between">
+    <Screen>
+      <header className="flex shrink-0 items-center justify-between gap-2">
         <Link
-          href={withBase("/")}
-          className="font-mono text-[11px] uppercase tracking-[0.2em] text-muted"
+          href={withBasePath("/")}
+          className="pill inline-flex min-h-9 items-center gap-1.5 px-3 text-sm font-medium text-secondary hover:text-ink"
         >
-          ← Floor
+          <span aria-hidden="true">←</span>
+          <span>Home</span>
         </Link>
         <MusicToggle compact />
+      </header>
+
+      <div className="mt-3 shrink-0">
+        <h1 className="text-2xl font-semibold leading-tight tracking-[-0.02em] text-ink">
+          Training log
+        </h1>
+        <p className="mt-0.5 text-sm text-secondary">
+          This week. Stored privately on this device.
+        </p>
       </div>
-      <h1 className="mt-3 font-display text-5xl">Training log</h1>
-      <p className="mt-1 text-sm text-muted">This week. Private. On this device.</p>
-      <div className="mt-6 grid grid-cols-2 gap-3">
-        <div className="card-neon rounded-2xl p-4">
-          <div className="font-display text-5xl text-amber">{ready ? stats.minutes : 0}</div>
-          <div className="text-[11px] uppercase tracking-[0.16em] text-muted">
-            Unassisted min
+
+      <div className="mt-3 grid shrink-0 grid-cols-2 gap-2.5">
+        <div className="surface-card p-3.5">
+          <div className="font-mono text-3xl font-semibold leading-none text-accent tabular-nums">
+            {ready ? stats.minutes : 0}
+          </div>
+          <div className="mt-1.5 text-xs font-medium text-secondary">
+            Unassisted minutes
           </div>
         </div>
-        <div className="card-neon rounded-2xl p-4">
-          <div className="font-display text-5xl text-plasma">{ready ? stats.count : 0}</div>
-          <div className="text-[11px] uppercase tracking-[0.16em] text-muted">
-            Sessions
+        <div className="surface-card p-3.5">
+          <div className="font-mono text-3xl font-semibold leading-none text-ice tabular-nums">
+            {ready ? stats.count : 0}
+          </div>
+          <div className="mt-1.5 text-xs font-medium text-secondary">
+            Completed reps
           </div>
         </div>
       </div>
-      <h2 className="mt-8 font-display text-3xl">Muscle balance</h2>
-      <div className="mt-3 space-y-3">
-        {ORDER.map((id) => (
-          <div key={id}>
-            <div className="flex justify-between text-xs uppercase tracking-wider text-muted">
-              <span>{LIFT_META[id].name}</span>
-              <span>{stats.byLift[id]}m</span>
+
+      <div className="mt-3 shrink-0">
+        <h2 className="font-mono text-xs uppercase tracking-[0.12em] text-secondary">
+          Drill balance
+        </h2>
+        <div className="mt-2 space-y-2">
+          {ORDER.map((id) => (
+            <div key={id}>
+              <div className="flex justify-between text-xs text-secondary">
+                <span>{LIFT_META[id].name}</span>
+                <span className="font-mono tabular-nums">
+                  {stats.byLift[id]}m
+                </span>
+              </div>
+              <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-[rgba(157,217,255,0.12)]">
+                <div
+                  className="h-full rounded-full bg-accent transition-all"
+                  style={{ width: `${(stats.byLift[id] / max) * 100}%` }}
+                />
+              </div>
             </div>
-            <div className="mt-1 h-2 overflow-hidden rounded-full bg-white/10">
-              <div
-                className="h-full rounded-full bg-gradient-to-r from-plasma to-amber"
-                style={{ width: `${(stats.byLift[id] / max) * 100}%` }}
-              />
-            </div>
-          </div>
-        ))}
+          ))}
+        </div>
       </div>
-      <h2 className="mt-8 font-display text-3xl">Recent</h2>
-      <ul className="mt-3 space-y-2">
-        {store.sessions.slice(0, 30).map((s) => (
-          <li key={s.id} className="rounded-2xl border border-white/10 px-3 py-3">
+
+      <div className="mt-3 flex min-h-0 flex-1 flex-col">
+        <h2 className="shrink-0 font-mono text-xs uppercase tracking-[0.12em] text-secondary">
+          Recent reps
+        </h2>
+        {session ? (
+          <div className="surface-card mt-2 flex min-h-0 flex-1 flex-col justify-center px-4 py-3">
             <div className="flex items-baseline justify-between gap-2">
-              <span className="font-display text-xl">{s.title}</span>
-              <span className="font-mono text-[11px] text-plasma">{s.durationMin}m</span>
+              <span className="truncate text-lg font-semibold leading-tight text-ink">
+                {session.title}
+              </span>
+              <span className="shrink-0 font-mono text-sm text-accent tabular-nums">
+                {session.durationMin}m
+              </span>
             </div>
-            <div className="text-xs text-muted">
-              {LIFT_META[s.lift].muscle} · {RPE_LABELS[s.rpe]} · {s.kind} ·{" "}
-              {new Date(s.at).toLocaleString()}
+            <div className="mt-1.5 text-sm text-secondary">
+              {LIFT_META[session.lift].shortName} · {RPE_LABELS[session.rpe]} ·{" "}
+              {session.kind}
             </div>
-          </li>
-        ))}
-        {ready && store.sessions.length === 0 && (
-          <li className="text-sm text-muted">No reps yet. Hit the floor.</li>
+            <div className="mt-1 font-mono text-xs text-muted">
+              {new Date(session.at).toLocaleString()}
+            </div>
+          </div>
+        ) : (
+          <div className="surface-card mt-2 flex min-h-0 flex-1 items-center justify-center px-4 text-center text-sm text-secondary">
+            {ready ? "No reps logged yet. Start any drill from Home." : "Loading…"}
+          </div>
         )}
-      </ul>
-    </div>
+        <div className="mt-2.5 flex shrink-0 items-center justify-between">
+          <button
+            type="button"
+            className="btn-secondary grid h-11 w-11 place-items-center text-lg disabled:opacity-35"
+            disabled={i <= 0}
+            onClick={() => setI((n) => Math.max(0, n - 1))}
+            aria-label="Previous session"
+          >
+            ‹
+          </button>
+          <span className="font-mono text-xs text-secondary tabular-nums">
+            {sessions.length === 0 ? "0 / 0" : `${i + 1} / ${sessions.length}`}
+          </span>
+          <button
+            type="button"
+            className="btn-secondary grid h-11 w-11 place-items-center text-lg disabled:opacity-35"
+            disabled={i >= sessions.length - 1}
+            onClick={() => setI((n) => Math.min(sessions.length - 1, n + 1))}
+            aria-label="Next session"
+          >
+            ›
+          </button>
+        </div>
+      </div>
+    </Screen>
   );
 }

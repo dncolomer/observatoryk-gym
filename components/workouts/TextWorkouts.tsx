@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { Screen } from "@/components/Screen";
 import { SetComplete } from "@/components/SetComplete";
 import { TranscriptPane, WorkoutHeader } from "@/components/WorkoutChrome";
 import { VoiceOrb } from "@/components/VoiceOrb";
@@ -69,7 +70,7 @@ function Shell({
   }, []);
 
   return (
-    <div className="mx-auto min-h-dvh max-w-lg pb-8">
+    <Screen>
       <WorkoutHeader
         kicker={kicker}
         remainingMs={clock.remaining}
@@ -80,9 +81,14 @@ function Shell({
           saveQuiet(next);
         }}
       />
-      {children}
-      <div className="mt-3">
+
+      <div className="mt-2 flex min-h-0 flex-1 flex-col overflow-hidden">
+        {children}
+      </div>
+
+      <div className="mt-2 shrink-0">
         <VoiceOrb
+          compact
           bands={voice.bands}
           level={voice.level}
           speaking={voice.speaking}
@@ -90,33 +96,32 @@ function Shell({
           prompt={voice.prompt}
         />
       </div>
+
       <TranscriptPane
         value={voice.transcript}
         onChange={voice.setTranscript}
         quiet={quiet}
       />
-      {voice.replayUrl && (
-        <audio className="mx-auto mt-2 block w-[90%]" src={voice.replayUrl} controls />
-      )}
+
       {stage === "work" && (
         <button
           type="button"
-          className="btn-solar mx-4 mt-4 min-h-14 w-[calc(100%-2rem)] rounded-full font-display text-2xl"
+          className="btn-primary mt-2.5 min-h-12 w-full shrink-0 text-base"
           onClick={() => {
             voice.stopAndFinalize();
             onCommit();
           }}
         >
-          Commit set
+          Finish & compare
         </button>
       )}
       {stage === "review" && !celebrate && (
         <button
           type="button"
-          className="btn-solar mx-4 mt-4 min-h-14 w-[calc(100%-2rem)] rounded-full font-display text-2xl"
+          className="btn-primary mt-2.5 min-h-12 w-full shrink-0 text-base"
           onClick={() => setCelebrate(true)}
         >
-          Rate the set
+          Rate & log rep
         </button>
       )}
       {(stage === "celebrate" || celebrate) && (
@@ -135,75 +140,19 @@ function Shell({
               durationMin,
               rpe,
               kind: "in-app",
-              note: [voice.transcript, extraNote].filter(Boolean).join("\n\n") || undefined,
+              note:
+                [voice.transcript, extraNote].filter(Boolean).join("\n\n") ||
+                undefined,
             });
             router.push(withBase("/"));
           }}
         />
       )}
-    </div>
+    </Screen>
   );
 }
 
-function ChipEditor({
-  label,
-  items,
-  onAdd,
-  onRemove,
-}: {
-  label: string;
-  items: string[];
-  onAdd: (v: string) => void;
-  onRemove: (i: number) => void;
-}) {
-  const [draft, setDraft] = useState("");
-  return (
-    <section className="px-4">
-      <h3 className="font-display text-2xl tracking-wide text-plasma">{label}</h3>
-      <ul className="mt-1 space-y-1">
-        {items.map((it, i) => (
-          <li
-            key={`${it}-${i}`}
-            className="flex items-start justify-between gap-2 rounded-xl border border-white/10 bg-black/30 px-3 py-2 text-sm"
-          >
-            <span>{it}</span>
-            <button
-              type="button"
-              className="text-muted"
-              onClick={() => onRemove(i)}
-              aria-label="Remove"
-            >
-              ×
-            </button>
-          </li>
-        ))}
-      </ul>
-      <form
-        className="mt-2 flex gap-2"
-        onSubmit={(e) => {
-          e.preventDefault();
-          const v = draft.trim();
-          if (!v) return;
-          onAdd(v);
-          setDraft("");
-        }}
-      >
-        <input
-          value={draft}
-          onChange={(e) => setDraft(e.target.value)}
-          className="min-h-11 flex-1 rounded-xl border border-white/15 bg-black/40 px-3 outline-none focus:border-plasma"
-          placeholder={`Add ${label.toLowerCase()}`}
-        />
-        <button
-          type="submit"
-          className="rounded-xl border border-amber px-3 text-amber"
-        >
-          Add
-        </button>
-      </form>
-    </section>
-  );
-}
+const DECOMP_STEPS = ["Parts", "Limits", "Risks"] as const;
 
 export function DecompositionWorkout({
   ex,
@@ -213,10 +162,20 @@ export function DecompositionWorkout({
   bound: BoundMinutes;
 }) {
   const [parts, setParts] = useState<string[]>([]);
-  const [constraints, setConstraints] = useState<string[]>([]);
+  const [limits, setLimits] = useState<string[]>([]);
   const [failures, setFailures] = useState<string[]>([]);
+  const [step, setStep] = useState(0);
   const [stage, setStage] = useState<"work" | "review" | "celebrate">("work");
-  const [showRef, setShowRef] = useState(false);
+  const lists = [parts, limits, failures];
+  const setters = [setParts, setLimits, setFailures];
+  const [draft, setDraft] = useState("");
+
+  const add = () => {
+    const v = draft.trim();
+    if (!v) return;
+    setters[step]((a) => (a.length >= 4 ? a : [...a, v]));
+    setDraft("");
+  };
 
   return (
     <Shell
@@ -226,51 +185,87 @@ export function DecompositionWorkout({
       exerciseId={ex.id}
       title={ex.title}
       stage={stage}
-      onCommit={() => {
-        setStage("review");
-        setShowRef(true);
-      }}
-      extraNote={`Parts: ${parts.join("; ")} | Constraints: ${constraints.join("; ")} | Failures: ${failures.join("; ")}`}
+      onCommit={() => setStage("review")}
+      extraNote={`Parts: ${parts.join("; ")} | Limits: ${limits.join("; ")} | Risks: ${failures.join("; ")}`}
     >
-      <p className="px-4 pt-2 text-sm text-muted">{ex.setting}</p>
-      <p className="px-4 pt-2 text-[15px] leading-relaxed">{ex.prompt}</p>
-      <p className="px-4 pt-1 text-xs text-plasma">{ex.hint}</p>
-      <div className="mt-4 space-y-5">
-        <ChipEditor
-          label="Parts"
-          items={parts}
-          onAdd={(v) => setParts((a) => [...a, v])}
-          onRemove={(i) => setParts((a) => a.filter((_, j) => j !== i))}
-        />
-        <ChipEditor
-          label="Constraints"
-          items={constraints}
-          onAdd={(v) => setConstraints((a) => [...a, v])}
-          onRemove={(i) => setConstraints((a) => a.filter((_, j) => j !== i))}
-        />
-        <ChipEditor
-          label="Failure modes"
-          items={failures}
-          onAdd={(v) => setFailures((a) => [...a, v])}
-          onRemove={(i) => setFailures((a) => a.filter((_, j) => j !== i))}
-        />
-      </div>
-      {stage !== "work" && (
-        <div className="px-4 pt-4">
-          <button
-            type="button"
-            className="text-sm text-amber underline"
-            onClick={() => setShowRef((s) => !s)}
+      <p className="shrink-0 text-[19px] font-medium leading-[1.35] text-ink sm:text-[21px]">
+        {ex.prompt}
+      </p>
+      {stage === "work" ? (
+        <>
+          <div className="mt-2.5 grid shrink-0 grid-cols-3 gap-1.5">
+            {DECOMP_STEPS.map((label, i) => (
+              <button
+                key={label}
+                type="button"
+                onClick={() => {
+                  setStep(i);
+                  setDraft("");
+                }}
+                className={`min-h-10 px-2 text-xs font-medium ${
+                  step === i ? "pill-active" : "pill"
+                }`}
+              >
+                {label}
+                {lists[i].length > 0 ? ` (${lists[i].length})` : ""}
+              </button>
+            ))}
+          </div>
+          <ul className="mt-2 min-h-0 flex-1 space-y-1.5 overflow-hidden">
+            {lists[step].length === 0 ? (
+              <li className="surface-card flex h-full items-center justify-center px-4 text-center text-sm text-secondary">
+                Talk it out, then add up to 4 short {DECOMP_STEPS[step].toLowerCase()}.
+              </li>
+            ) : (
+              lists[step].map((it, i) => (
+                <li
+                  key={`${it}-${i}`}
+                  className="surface-card flex items-center justify-between gap-2 px-3.5 py-2 text-sm text-ink"
+                >
+                  <span className="truncate">{it}</span>
+                  <button
+                    type="button"
+                    className="grid h-7 w-7 shrink-0 place-items-center rounded text-secondary hover:text-ink"
+                    onClick={() =>
+                      setters[step]((a) => a.filter((_, j) => j !== i))
+                    }
+                    aria-label="Remove item"
+                  >
+                    ×
+                  </button>
+                </li>
+              ))
+            )}
+          </ul>
+          <form
+            className="mt-2 flex shrink-0 gap-2"
+            onSubmit={(e) => {
+              e.preventDefault();
+              add();
+            }}
           >
-            {showRef ? "Hide reference" : "Toggle reference breakdown"}
-          </button>
-          {showRef && (
-            <div className="mt-3 space-y-3 rounded-2xl border border-white/10 p-3 text-sm">
-              <RefList title="Parts" items={ex.reference.parts} />
-              <RefList title="Constraints" items={ex.reference.constraints} />
-              <RefList title="Failure modes" items={ex.reference.failures} />
-            </div>
-          )}
+            <input
+              value={draft}
+              onChange={(e) => setDraft(e.target.value)}
+              className="input-field min-h-11 flex-1 px-3 text-sm"
+              placeholder={`Add ${DECOMP_STEPS[step].toLowerCase()}…`}
+            />
+            <button
+              type="submit"
+              className="pill-active min-h-11 px-4 text-sm font-medium"
+            >
+              Add
+            </button>
+          </form>
+        </>
+      ) : (
+        <div className="surface-card mt-2.5 flex min-h-0 flex-1 flex-col justify-center gap-3 overflow-hidden p-4">
+          <p className="font-mono text-xs uppercase tracking-[0.12em] text-accent">
+            Reference checklist
+          </p>
+          <RefList title="Parts" items={ex.reference.parts} />
+          <RefList title="Limits" items={ex.reference.constraints} />
+          <RefList title="What could go wrong" items={ex.reference.failures} />
         </div>
       )}
     </Shell>
@@ -280,12 +275,12 @@ export function DecompositionWorkout({
 function RefList({ title, items }: { title: string; items: string[] }) {
   return (
     <div>
-      <h4 className="font-display text-xl text-plasma">{title}</h4>
-      <ul className="mt-1 list-disc space-y-1 pl-4 text-white/80">
-        {items.map((it) => (
-          <li key={it}>{it}</li>
-        ))}
-      </ul>
+      <h4 className="font-mono text-xs uppercase tracking-[0.08em] text-ice">
+        {title}
+      </h4>
+      <p className="mt-0.5 text-sm leading-snug text-secondary">
+        {items.slice(0, 3).join(" · ")}
+      </p>
     </div>
   );
 }
@@ -299,10 +294,11 @@ export function RebuildWorkout({
 }) {
   const [slate, setSlate] = useState("");
   const [stage, setStage] = useState<"work" | "review" | "celebrate">("work");
+  const [pane, setPane] = useState<"yours" | "ref">("ref");
 
   return (
     <Shell
-      kicker={`First principles · ${ex.title}`}
+      kicker={`First-Principles · ${ex.title}`}
       bound={bound}
       lift="rebuild"
       exerciseId={ex.id}
@@ -311,35 +307,57 @@ export function RebuildWorkout({
       onCommit={() => setStage("review")}
       extraNote={slate}
     >
-      <p className="px-4 pt-2 text-sm text-muted">{ex.setting}</p>
-      <p className="px-4 pt-2 text-[15px] leading-relaxed">{ex.prompt}</p>
-      <ul className="mt-2 space-y-1 px-6 text-xs text-white/70">
-        {ex.constraints.map((c) => (
-          <li key={c}>· {c}</li>
-        ))}
-      </ul>
-      <div className="px-4 pt-3">
+      <p className="shrink-0 text-[19px] font-medium leading-[1.35] text-ink sm:text-[22px]">
+        {ex.prompt}
+      </p>
+      {stage === "work" ? (
         <textarea
           value={slate}
           onChange={(e) => setSlate(e.target.value)}
-          rows={10}
-          placeholder="Blank slate. Rebuild the mechanism."
-          className="w-full rounded-2xl border border-amber/30 bg-black/50 p-3 font-mono text-sm outline-none focus:border-amber"
+          placeholder="Optional scratchpad. Speaking your explanation out loud is the main rep."
+          className="input-field mt-3 min-h-0 w-full flex-1 resize-none p-4 text-[15px] leading-relaxed"
         />
-      </div>
-      {stage !== "work" && (
-        <div className="grid gap-3 px-4 pt-4 sm:grid-cols-2">
-          <article className="rounded-2xl border border-white/10 p-3">
-            <h3 className="font-display text-xl text-amber">Yours</h3>
-            <p className="mt-2 whitespace-pre-wrap text-sm text-white/80">
-              {slate || "(empty slate)"}
-            </p>
-          </article>
-          <article className="rounded-2xl border border-plasma/30 p-3">
-            <h3 className="font-display text-xl text-plasma">Reference</h3>
-            <p className="mt-2 text-sm leading-relaxed text-white/80">{ex.reference}</p>
-          </article>
-        </div>
+      ) : (
+        <>
+          <div className="mt-3 grid shrink-0 grid-cols-2 gap-2">
+            <button
+              type="button"
+              onClick={() => setPane("yours")}
+              className={`min-h-10 text-sm font-medium ${
+                pane === "yours" ? "pill-active" : "pill"
+              }`}
+            >
+              Your notes
+            </button>
+            <button
+              type="button"
+              onClick={() => setPane("ref")}
+              className={`min-h-10 text-sm font-medium ${
+                pane === "ref" ? "pill-active" : "pill"
+              }`}
+            >
+              Key points
+            </button>
+          </div>
+          <div className="surface-card mt-2.5 flex min-h-0 flex-1 flex-col justify-center overflow-hidden p-4 sm:p-5">
+            {pane === "yours" ? (
+              <p className="text-[15px] leading-relaxed text-ink">
+                {slate || "No written notes — you talked it through."}
+              </p>
+            ) : (
+              <ul className="space-y-2.5 text-[15px] leading-relaxed text-ink">
+                {ex.reference.map((b) => (
+                  <li key={b} className="flex gap-2.5">
+                    <span className="text-accent" aria-hidden="true">
+                      ·
+                    </span>
+                    <span>{b}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </>
       )}
     </Shell>
   );
@@ -355,58 +373,86 @@ export function FermiWorkout({
   const [low, setLow] = useState("");
   const [best, setBest] = useState("");
   const [high, setHigh] = useState("");
-  const [chain, setChain] = useState("");
+  const [s1, setS1] = useState("");
+  const [s2, setS2] = useState("");
+  const [s3, setS3] = useState("");
   const [stage, setStage] = useState<"work" | "review" | "celebrate">("work");
 
   return (
     <Shell
-      kicker={`Fermi · ${ex.title}`}
+      kicker={`Fermi Estimation · ${ex.title}`}
       bound={bound}
       lift="fermi"
       exerciseId={ex.id}
       title={ex.title}
       stage={stage}
       onCommit={() => setStage("review")}
-      extraNote={`${chain} | ${low} / ${best} / ${high} ${ex.unit}`}
-      deltaLine={`Benchmark ~ 10^${ex.benchmarkLog10}`}
+      extraNote={`${s1} | ${s2} | ${s3} | ${low} / ${best} / ${high} ${ex.unit}`}
+      deltaLine={ex.benchmarkLabel}
     >
-      <p className="px-4 pt-2 text-sm text-muted">{ex.setting}</p>
-      <p className="px-4 pt-2 text-[15px] leading-relaxed">{ex.quantity}</p>
-      <p className="px-4 pt-1 text-xs text-plasma">{ex.notes}</p>
-      <div className="px-4 pt-3">
-        <textarea
-          value={chain}
-          onChange={(e) => setChain(e.target.value)}
-          rows={6}
-          placeholder="Write the factors out loud, then land them here."
-          className="w-full rounded-2xl border border-white/15 bg-black/50 p-3 font-mono text-sm outline-none focus:border-plasma"
-        />
-      </div>
-      <div className="mt-3 grid grid-cols-3 gap-2 px-4">
-        {(
-          [
-            ["Low", low, setLow],
-            ["Best", best, setBest],
-            ["High", high, setHigh],
-          ] as const
-        ).map(([label, val, set]) => (
-          <label key={label} className="text-xs uppercase tracking-wider text-muted">
-            {label}
-            <input
-              value={val}
-              onChange={(e) => set(e.target.value)}
-              className="mt-1 w-full rounded-xl border border-amber/40 bg-black/50 px-2 py-2 font-mono text-amber outline-none"
-            />
-          </label>
-        ))}
-      </div>
-      <p className="px-4 pt-1 text-[11px] text-muted">Unit: {ex.unit}</p>
-      {stage !== "work" && (
-        <div className="mx-4 mt-4 rounded-2xl border border-plasma/30 p-3">
-          <p className="font-display text-2xl text-plasma">{ex.benchmarkLabel}</p>
-          <ul className="mt-2 list-disc space-y-1 pl-4 text-sm text-white/80">
+      <p className="shrink-0 text-[19px] font-medium leading-[1.35] text-ink sm:text-[21px]">
+        {ex.quantity}
+      </p>
+      {stage === "work" ? (
+        <div className="flex min-h-0 flex-1 flex-col justify-center gap-3 py-2">
+          <div className="space-y-2.5">
+            {(
+              [
+                ["1", s1, setS1],
+                ["2", s2, setS2],
+                ["3", s3, setS3],
+              ] as const
+            ).map(([n, val, set]) => (
+              <label
+                key={n}
+                className="block text-xs font-medium text-secondary"
+              >
+                <span>Step {n}</span>
+                <input
+                  value={val}
+                  onChange={(e) => set(e.target.value)}
+                  placeholder={`Rough factor ${n}…`}
+                  className="input-field mt-1 min-h-10 w-full px-3 text-sm"
+                />
+              </label>
+            ))}
+          </div>
+          <div className="grid shrink-0 grid-cols-3 gap-2">
+            {(
+              [
+                ["Low", low, setLow],
+                ["Best", best, setBest],
+                ["High", high, setHigh],
+              ] as const
+            ).map(([label, val, set]) => (
+              <label
+                key={label}
+                className="text-xs font-medium text-secondary"
+              >
+                <span>{label}</span>
+                <input
+                  value={val}
+                  onChange={(e) => set(e.target.value)}
+                  placeholder={ex.unit}
+                  className="input-field mt-1 min-h-10 w-full px-2.5 font-mono text-sm text-ice"
+                />
+              </label>
+            ))}
+          </div>
+        </div>
+      ) : (
+        <div className="surface-card mt-3 flex min-h-0 flex-1 flex-col justify-center overflow-hidden p-5">
+          <p className="font-mono text-lg font-semibold leading-snug text-accent sm:text-xl">
+            {ex.benchmarkLabel}
+          </p>
+          <ul className="mt-3 space-y-2 text-[15px] leading-relaxed text-ink">
             {ex.chain.map((c) => (
-              <li key={c}>{c}</li>
+              <li key={c} className="flex gap-2.5">
+                <span className="text-accent" aria-hidden="true">
+                  ·
+                </span>
+                <span>{c}</span>
+              </li>
             ))}
           </ul>
         </div>

@@ -1,6 +1,7 @@
 const MUSIC_KEY = "ok-gym-music";
 
 type Cue = "start" | "step" | "complete";
+type CountMark = 3 | 2 | 1 | "GO";
 
 class GymAudio {
   private ctx: AudioContext | null = null;
@@ -190,6 +191,19 @@ class GymAudio {
       this.blip(ctx, now + 0.16, 587, 0.14, 0.22);
       this.blip(ctx, now + 0.28, 784, 0.16, 0.32);
     }
+  }
+
+  async countdownPip(mark: CountMark) {
+    if (!this.musicOn) return;
+    const ctx = await this.ensure();
+    const now = ctx.currentTime;
+    if (mark === "GO") {
+      this.blip(ctx, now, 523, 0.12, 0.16);
+      this.blip(ctx, now + 0.08, 784, 0.16, 0.28);
+      return;
+    }
+    const freq = mark === 3 ? 392 : mark === 2 ? 440 : 494;
+    this.blip(ctx, now, freq, 0.11, 0.12);
   }
 
   private blip(

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useMemo } from "react";
 import { gymAudio } from "@/lib/audio";
 import type { VoiceStatus } from "@/lib/useThinkOutLoud";
 
@@ -16,80 +16,83 @@ export function VoiceOrb({
   speaking: boolean;
   status: VoiceStatus;
   prompt: boolean;
+  compact?: boolean;
 }) {
   const live = status === "live";
+
   useEffect(() => {
     gymAudio.setDuck(live && speaking);
   }, [live, speaking]);
+
+  const d = useMemo(() => {
+    const n = Math.max(2, bands.length);
+    const amp = live ? (speaking ? 1 : 0.25) * (0.35 + level * 1.35) : 0.06;
+    return bands
+      .map((b, i) => {
+        const x = (i / (n - 1)) * 240;
+        const y = 24 - b * 18 * amp;
+        return `${i === 0 ? "M" : "L"} ${x.toFixed(1)} ${y.toFixed(1)}`;
+      })
+      .join(" ");
+  }, [bands, live, speaking, level]);
+
+  const statusText =
+    status === "quiet"
+      ? "Quiet mode"
+      : status === "denied"
+        ? "Mic blocked — type below"
+        : status === "requesting"
+          ? "Starting mic…"
+          : status === "unsupported"
+            ? "No mic API — type below"
+            : prompt
+              ? "Keep talking it through"
+              : speaking
+                ? "Listening — voice active"
+                : "Think out loud";
+
   return (
-    <div className="relative mx-auto w-full max-w-sm">
-      <div className="relative mx-auto h-40 w-40">
-        <div
-          className="absolute inset-0 rounded-full"
-          style={{
-            background: `conic-gradient(from 0deg, #19d7ff, #0077ff, #ffb000, #ff6a00, #19d7ff)`,
-            transform: `scale(${1 + level * 0.18})`,
-            filter: `blur(8px) saturate(${1 + level})`,
-            opacity: live ? 0.85 : 0.25,
-          }}
+    <div className="surface-card flex w-full shrink-0 items-center gap-3 px-3 py-2">
+      <div className="flex min-w-0 shrink-0 items-center gap-2">
+        <span
+          className={`h-2 w-2 shrink-0 rounded-full transition-colors ${
+            live && speaking
+              ? "bg-accent"
+              : live
+                ? "bg-ice/60"
+                : "bg-muted"
+          }`}
+          aria-hidden="true"
         />
-        <svg viewBox="0 0 200 200" className="relative h-full w-full">
-          <circle
-            cx="100"
-            cy="100"
-            r="78"
-            fill="none"
-            stroke="#19d7ff"
-            strokeWidth="2"
-            opacity="0.35"
-          />
-          <circle
-            cx="100"
-            cy="100"
-            r={62 + level * 16}
-            fill="none"
-            stroke="#ffb000"
-            strokeWidth="3"
-            className={speaking ? "pulse-ring" : ""}
-          />
-          {bands.map((b, i) => {
-            const a = (i / bands.length) * Math.PI * 2 - Math.PI / 2;
-            const inner = 48;
-            const outer = inner + 8 + b * 36;
-            return (
-              <line
-                key={i}
-                x1={100 + Math.cos(a) * inner}
-                y1={100 + Math.sin(a) * inner}
-                x2={100 + Math.cos(a) * outer}
-                y2={100 + Math.sin(a) * outer}
-                stroke={i % 2 ? "#ffb000" : "#19d7ff"}
-                strokeWidth="3"
-                strokeLinecap="round"
-              />
-            );
-          })}
-        </svg>
+        <span className="font-mono text-xs text-secondary">
+          {statusText}
+        </span>
       </div>
-      <div className="mt-1 text-center">
-        <p className="font-display text-2xl tracking-[0.14em] text-amber glow-amber">
-          {status === "quiet"
-            ? "Quiet mode"
-            : status === "denied"
-              ? "Mic blocked"
-              : status === "requesting"
-                ? "Mic live in a second"
-                : status === "unsupported"
-                  ? "No mic API"
-                  : speaking
-                    ? "Think out loud · mic active"
-                    : "Think out loud · waiting"}
-        </p>
-        {prompt && live && (
-          <p className="mt-1 text-sm text-plasma glow-plasma">
-            Keep talking it through out loud
-          </p>
-        )}
+
+      <div className="h-8 min-w-0 flex-1 overflow-hidden">
+        <svg
+          viewBox="0 0 240 32"
+          className="h-full w-full"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+        >
+          <line
+            x1="0"
+            x2="240"
+            y1="24"
+            y2="24"
+            stroke="rgba(157, 217, 255, 0.16)"
+            strokeWidth="1"
+          />
+          <path
+            d={d}
+            fill="none"
+            stroke={live ? "#5aaeff" : "#7b96b2"}
+            strokeWidth="1.6"
+            strokeLinejoin="round"
+            strokeLinecap="round"
+          />
+        </svg>
       </div>
     </div>
   );
